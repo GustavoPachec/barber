@@ -37,3 +37,6 @@ jobs:
 
       - name: Check Drizzle migrations
         run: npm run db:check
+
+      - name: Build
+        run: npm run build

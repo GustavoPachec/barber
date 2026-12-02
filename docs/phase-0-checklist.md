@@ -16,8 +16,9 @@ Objetivo: preparar base técnica, schema e critérios de validação antes de po
 - [x] `npm run lint` verde.
 - [x] `npm run typecheck` verde.
 - [x] `npm run db:check` verde.
-- [ ] Migrations aplicadas em banco Neon de desenvolvimento.
-- [ ] Seed executado em banco Neon de desenvolvimento.
+- [x] Migrations aplicadas em banco Neon de desenvolvimento.
+- [x] Seed executado em banco Neon de desenvolvimento.
+- [x] Isolamento multi-tenant validado com `npm run db:verify`.
 
 ## Critérios de aceite
 
