@@ -33,6 +33,9 @@ export const clients = pgTable(
       .notNull()
       .default("0"),
     visitCount: integer("visit_count").notNull().default(0),
+    authUserId: text("auth_user_id").references(() => authUsers.id, {
+      onDelete: "set null",
+    }),
     createdByUserId: text("created_by_user_id").references(() => authUsers.id, {
       onDelete: "set null",
     }),
@@ -48,6 +51,9 @@ export const clients = pgTable(
     uniqueIndex("clients_organization_phone_unique")
       .on(table.organizationId, table.phoneE164)
       .where(sql`${table.deletedAt} is null`),
+    uniqueIndex("clients_organization_auth_user_unique")
+      .on(table.organizationId, table.authUserId)
+      .where(sql`${table.authUserId} is not null`),
     index("clients_organization_name_idx").on(table.organizationId, table.name),
     index("clients_organization_email_idx")
       .on(table.organizationId, table.email)

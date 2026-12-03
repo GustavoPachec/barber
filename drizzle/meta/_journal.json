@@ -15,6 +15,13 @@
       "when": 1796250121669,
       "tag": "0001_appointment_no_overlap",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796260116518,
+      "tag": "0002_light_yellow_claw",
+      "breakpoints": true
     }
   ]
 }

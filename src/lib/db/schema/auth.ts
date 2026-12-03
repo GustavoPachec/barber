@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm"
+import { relations, sql } from "drizzle-orm"
 import {
   boolean,
   index,
@@ -16,6 +16,8 @@ export const authUsers = pgTable(
     email: text("email").notNull(),
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
+    username: text("username"),
+    displayUsername: text("display_username"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -23,7 +25,12 @@ export const authUsers = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [uniqueIndex("auth_users_email_unique").on(table.email)],
+  (table) => [
+    uniqueIndex("auth_users_email_unique").on(table.email),
+    uniqueIndex("auth_users_username_unique")
+      .on(table.username)
+      .where(sql`${table.username} is not null`),
+  ],
 )
 
 export const authSessions = pgTable(

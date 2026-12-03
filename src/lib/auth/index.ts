@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { nextCookies } from "better-auth/next-js"
+import { username } from "better-auth/plugins"
 import { db } from "@/src/lib/db"
 import {
   authAccounts,
@@ -49,5 +50,5 @@ export const auth = betterAuth({
     baseURL,
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   ],
-  plugins: [nextCookies()],
+  plugins: [nextCookies(), username()],
 })
