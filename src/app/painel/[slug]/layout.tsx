@@ -3,19 +3,26 @@ import Link from "next/link"
 import { Badge } from "@/src/app/_components/ui/badge"
 import DashboardNav from "@/src/components/dashboard/dashboard-nav"
 import SignOutButton from "@/src/components/dashboard/sign-out-button"
-import { requireOrganizationContext } from "@/src/lib/auth/session"
+import { requireOrganizationContextBySlug } from "@/src/lib/auth/session"
 
 export default async function DashboardLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode
+  params: { slug: string }
 }>) {
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(
+    params.slug,
+  )
 
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="hidden w-64 flex-col border-r border-border/60 bg-card/40 p-4 lg:flex">
-        <Link href="/dashboard" className="flex items-center gap-2 px-2 py-1">
+        <Link
+          href={`/painel/${membership.organizationSlug}/dashboard`}
+          className="flex items-center gap-2 px-2 py-1"
+        >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <ScissorsIcon className="h-4 w-4" />
           </span>
@@ -35,7 +42,7 @@ export default async function DashboardLayout({
         </div>
 
         <div className="mt-6">
-          <DashboardNav />
+          <DashboardNav organizationSlug={membership.organizationSlug} />
         </div>
 
         <div className="mt-auto border-t border-border/60 pt-4">
@@ -67,7 +74,10 @@ export default async function DashboardLayout({
           </div>
 
           <div className="mt-3 lg:hidden">
-            <DashboardNav horizontal />
+            <DashboardNav
+              organizationSlug={membership.organizationSlug}
+              horizontal
+            />
           </div>
         </header>
 

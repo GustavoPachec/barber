@@ -36,11 +36,16 @@ const links = [
 ]
 
 interface DashboardNavProps {
+  organizationSlug: string
   horizontal?: boolean
 }
 
-const DashboardNav = ({ horizontal = false }: DashboardNavProps) => {
+const DashboardNav = ({
+  organizationSlug,
+  horizontal = false,
+}: DashboardNavProps) => {
   const pathname = usePathname()
+  const basePath = `/painel/${organizationSlug}`
 
   return (
     <nav
@@ -52,13 +57,14 @@ const DashboardNav = ({ horizontal = false }: DashboardNavProps) => {
     >
       {links.map((link) => {
         const Icon = link.icon
+        const href = `${basePath}${link.href}`
         const isActive =
-          pathname === link.href || pathname.startsWith(`${link.href}/`)
+          pathname === href || pathname.startsWith(`${href}/`)
 
         return (
           <Link
             key={link.href}
-            href={link.href}
+            href={href}
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
               isActive

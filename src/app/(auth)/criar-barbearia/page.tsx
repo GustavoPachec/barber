@@ -16,6 +16,7 @@ import { createOrganization } from "@/src/modules/organizations/actions"
 interface OnboardingPageProps {
   searchParams: {
     error?: string
+    name?: string
   }
 }
 
@@ -30,7 +31,7 @@ const OnboardingPage = async ({ searchParams }: OnboardingPageProps) => {
   const memberships = await listUserMemberships(session.user.id)
 
   if (memberships.length > 0) {
-    redirect("/dashboard")
+    redirect("/painel")
   }
 
   const errorMessage = searchParams.error
@@ -57,6 +58,7 @@ const OnboardingPage = async ({ searchParams }: OnboardingPageProps) => {
               id="name"
               name="name"
               placeholder="Barbearia Alpha"
+              defaultValue={searchParams.name ?? ""}
               minLength={2}
               maxLength={120}
               required
@@ -75,7 +77,7 @@ const OnboardingPage = async ({ searchParams }: OnboardingPageProps) => {
               required
             />
             <p className="text-xs text-muted-foreground">
-              Usado na página pública: /agendar/barbearia-alpha
+              Usado na página pública: /b/barbearia-alpha
             </p>
           </div>
 

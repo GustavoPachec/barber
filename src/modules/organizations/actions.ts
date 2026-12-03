@@ -34,7 +34,7 @@ export const createOrganization = async (formData: FormData) => {
   })
 
   if (!parsed.success) {
-    redirect("/onboarding?error=invalid")
+    redirect("/criar-barbearia?error=invalid")
   }
 
   const existingOrganization = await db
@@ -44,7 +44,7 @@ export const createOrganization = async (formData: FormData) => {
     .limit(1)
 
   if (existingOrganization.length > 0) {
-    redirect("/onboarding?error=slug")
+    redirect("/criar-barbearia?error=slug")
   }
 
   try {
@@ -123,9 +123,9 @@ export const createOrganization = async (formData: FormData) => {
     })
   } catch (error) {
     console.error(error)
-    redirect("/onboarding?error=unknown")
+    redirect("/criar-barbearia?error=unknown")
   }
 
-  revalidatePath("/")
-  redirect("/dashboard")
+  revalidatePath(`/b/${parsed.data.slug}`)
+  redirect(`/painel/${parsed.data.slug}/dashboard`)
 }

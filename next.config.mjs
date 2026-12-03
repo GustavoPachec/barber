@@ -4,8 +4,28 @@ const nextConfig = {
     remotePatterns: [
       {
         hostname: "utfs.io",
-      }
+      },
+    ],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/sign-in",
+        destination: "/entrar",
+        permanent: false,
+      },
+      {
+        source: "/onboarding",
+        destination: "/criar-barbearia",
+        permanent: false,
+      },
+      {
+        source: "/agendar/:slug",
+        destination: "/b/:slug",
+        permanent: false,
+      },
     ]
-  }
-}; 
+  },
+};
+
 export default nextConfig;

@@ -276,7 +276,7 @@ const DashboardPage = async () => {
         </div>
 
         <Button asChild>
-          <Link href="/agenda">
+          <Link href={`/painel/${membership.organizationSlug}/agenda`}>
             Ver agenda
             <ArrowRightIcon className="ml-2 h-4 w-4" />
           </Link>
@@ -321,7 +321,9 @@ const DashboardPage = async () => {
             </CardDescription>
           </div>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/agenda">Abrir agenda</Link>
+            <Link
+              href={`/painel/${membership.organizationSlug}/agenda`}
+            >Abrir agenda</Link>
           </Button>
         </CardHeader>
         <CardContent>

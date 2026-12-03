@@ -1,6 +1,7 @@
 "use client"
 
 import { Loader2, LockIcon, LogInIcon, MailIcon } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Button } from "@/src/app/_components/ui/button"
@@ -33,7 +34,7 @@ const SignInForm = () => {
       return
     }
 
-    router.push("/dashboard")
+    router.push("/painel")
     router.refresh()
   }
 
@@ -41,7 +42,7 @@ const SignInForm = () => {
     setError(null)
     await signIn.social({
       provider: "google",
-      callbackURL: "/dashboard",
+      callbackURL: "/painel",
     })
   }
 
@@ -136,7 +137,10 @@ const SignInForm = () => {
         </Button>
 
         <p className="text-center text-xs text-muted-foreground">
-          Ainda não tem uma barbearia? Entre com o Google para criar.
+          Ainda não tem conta?{" "}
+          <Link href="/cadastro" className="font-medium text-primary">
+            Criar conta de proprietário
+          </Link>
         </p>
       </CardContent>
     </Card>

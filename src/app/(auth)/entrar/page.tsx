@@ -6,7 +6,7 @@ const SignInPage = async () => {
   const session = await getSession()
 
   if (session?.user) {
-    redirect("/dashboard")
+    redirect("/painel")
   }
 
   return <SignInForm />

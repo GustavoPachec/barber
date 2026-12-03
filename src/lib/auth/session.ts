@@ -1,6 +1,6 @@
 import { and, asc, eq, isNull } from "drizzle-orm"
-import { headers } from "next/headers"
-import { redirect } from "next/navigation"
+import { cookies, headers } from "next/headers"
+import { notFound, redirect } from "next/navigation"
 import { db } from "@/src/lib/db"
 import {
   memberships,
@@ -22,7 +22,7 @@ export const requireSession = async () => {
   const session = await getSession()
 
   if (!session?.user) {
-    redirect("/sign-in")
+    redirect("/entrar")
   }
 
   return session
@@ -70,6 +70,40 @@ export const getActiveMembership = async (
   return userMemberships[0] ?? null
 }
 
+export const getMembershipBySlug = async (
+  userId: string,
+  organizationSlug: string,
+) => {
+  const userMemberships = await listUserMemberships(userId)
+  return (
+    userMemberships.find(
+      (membership) => membership.organizationSlug === organizationSlug,
+    ) ?? null
+  )
+}
+
+export const requireOrganizationContextBySlug = async (
+  organizationSlug: string,
+) => {
+  const session = await requireSession()
+  const membership = await getMembershipBySlug(
+    session.user.id,
+    organizationSlug,
+  )
+
+  if (!membership) {
+    notFound()
+  }
+
+  return {
+    session,
+    membership: {
+      ...membership,
+      roleKey: membership.roleKey as RoleKey,
+    },
+  }
+}
+
 export const getUserPermissionKeys = async (
   userId: string,
   organizationId: string,
@@ -101,10 +135,23 @@ export const hasPermission = async (
 
 export const requireOrganizationContext = async (organizationId?: string) => {
   const session = await requireSession()
-  const membership = await getActiveMembership(session.user.id, organizationId)
+  const activeOrganizationSlug = cookies().get(
+    "barber_active_org",
+  )?.value
+  const membership = activeOrganizationSlug
+    ? await getMembershipBySlug(session.user.id, activeOrganizationSlug)
+    : await getActiveMembership(session.user.id, organizationId)
 
   if (!membership) {
-    redirect("/onboarding")
+    const fallbackMembership = await getActiveMembership(session.user.id)
+
+    if (fallbackMembership) {
+      redirect(
+        `/painel/${fallbackMembership.organizationSlug}/dashboard`,
+      )
+    }
+
+    redirect("/criar-barbearia")
   }
 
   return {
@@ -125,7 +172,9 @@ export const requirePermission = async (permission: PermissionKey) => {
   )
 
   if (!allowed) {
-    redirect("/dashboard")
+    redirect(
+      `/painel/${context.membership.organizationSlug}/dashboard`,
+    )
   }
 
   return context

@@ -1,0 +1,131 @@
+import Link from "next/link"
+import { notFound, redirect } from "next/navigation"
+import { Button } from "@/src/app/_components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/src/app/_components/ui/card"
+import ProfessionalForm from "@/src/components/professionals/professional-form"
+import WorkingHoursForm from "@/src/components/professionals/working-hours-form"
+import {
+  hasPermission,
+  requireOrganizationContext,
+} from "@/src/lib/auth/session"
+import { deleteProfessional } from "@/src/modules/professionals/actions"
+import {
+  getProfessional,
+  getWorkingHours,
+} from "@/src/modules/professionals/queries"
+
+interface EditProfessionalPageProps {
+  params: {
+    id: string
+  }
+  searchParams: {
+    error?: string
+  }
+}
+
+const EditProfessionalPage = async ({
+  params,
+  searchParams,
+}: EditProfessionalPageProps) => {
+  const { session, membership } = await requireOrganizationContext()
+  const canWrite = await hasPermission(
+    session.user.id,
+    membership.organizationId,
+    "professionals:write",
+  )
+
+  if (!canWrite) {
+    redirect(`/painel/${membership.organizationSlug}/profissionais`)
+  }
+
+  const professional = await getProfessional(
+    membership.organizationId,
+    params.id,
+  )
+
+  if (!professional) {
+    notFound()
+  }
+
+  const hours = await getWorkingHours(
+    membership.organizationId,
+    professional.id,
+  )
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            Editar profissional
+          </h1>
+          <p className="text-sm text-muted-foreground">{professional.name}</p>
+        </div>
+        <Button variant="outline" asChild>
+          <Link
+            href={`/painel/${membership.organizationSlug}/profissionais`}
+          >
+            Voltar
+          </Link>
+        </Button>
+      </div>
+
+      {searchParams.error === "hours" && (
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          Horário inválido. O início deve ser antes do fim.
+        </p>
+      )}
+
+      <Card className="border-border/60">
+        <CardHeader>
+          <CardTitle className="text-lg">Dados do profissional</CardTitle>
+          <CardDescription>
+            Atualize as informações do membro da equipe.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ProfessionalForm professional={professional} />
+        </CardContent>
+      </Card>
+
+      <Card className="border-border/60">
+        <CardHeader>
+          <CardTitle className="text-lg">Horário de trabalho</CardTitle>
+          <CardDescription>
+            Marque os dias ativos e configure os intervalos.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <WorkingHoursForm professionalId={professional.id} hours={hours} />
+        </CardContent>
+      </Card>
+
+      <Card className="border-destructive/30">
+        <CardHeader>
+          <CardTitle className="text-lg text-destructive">
+            Desativar profissional
+          </CardTitle>
+          <CardDescription>
+            O profissional será removido da listagem e da agenda pública.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={deleteProfessional}>
+            <input type="hidden" name="id" value={professional.id} />
+            <Button type="submit" variant="destructive">
+              Desativar profissional
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export default EditProfessionalPage

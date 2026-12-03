@@ -10,7 +10,7 @@ const SignOutButton = () => {
 
   const handleSignOut = async () => {
     await signOut()
-    router.push("/sign-in")
+    router.push("/entrar")
     router.refresh()
   }
 
