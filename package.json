@@ -15,6 +15,7 @@
     "db:check": "drizzle-kit check",
     "db:seed": "tsx src/lib/db/seed.ts",
     "db:verify": "tsx src/lib/db/verify-tenant-isolation.ts",
+    "db:test-booking": "tsx src/lib/db/test-booking-conflict.ts",
     "prepare": "husky && prisma generate"
   },
   "dependencies": {
