@@ -21,18 +21,17 @@ import {
 } from "@/src/modules/professionals/queries"
 
 interface EditProfessionalPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
-  searchParams: {
+  }>
+  searchParams: Promise<{
     error?: string
-  }
+  }>
 }
 
-const EditProfessionalPage = async ({
-  params,
-  searchParams,
-}: EditProfessionalPageProps) => {
+const EditProfessionalPage = async (props: EditProfessionalPageProps) => {
+  const searchParams = await props.searchParams
+  const params = await props.params
   const { session, membership } = await requireOrganizationContext()
   const canWrite = await hasPermission(
     session.user.id,
@@ -68,9 +67,7 @@ const EditProfessionalPage = async ({
           <p className="text-sm text-muted-foreground">{professional.name}</p>
         </div>
         <Button variant="outline" asChild>
-          <Link
-            href={`/painel/${membership.organizationSlug}/profissionais`}
-          >
+          <Link href={`/painel/${membership.organizationSlug}/profissionais`}>
             Voltar
           </Link>
         </Button>

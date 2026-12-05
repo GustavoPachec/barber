@@ -19,12 +19,13 @@ import { listProfessionals } from "@/src/modules/professionals/queries"
 import { listServices } from "@/src/modules/services/queries"
 
 interface WalkInPageProps {
-  searchParams: {
+  searchParams: Promise<{
     error?: string
-  }
+  }>
 }
 
-const WalkInPage = async ({ searchParams }: WalkInPageProps) => {
+const WalkInPage = async (props: WalkInPageProps) => {
+  const searchParams = await props.searchParams
   const { session, membership } = await requireOrganizationContext()
   const canWrite = await hasPermission(
     session.user.id,
@@ -60,11 +61,11 @@ const WalkInPage = async ({ searchParams }: WalkInPageProps) => {
           </p>
         </div>
         <Button variant="outline" asChild>
-              <Link
-                href={`/painel/${membership.organizationSlug}/agenda?date=${today}`}
-              >
-                Voltar
-              </Link>
+          <Link
+            href={`/painel/${membership.organizationSlug}/agenda?date=${today}`}
+          >
+            Voltar
+          </Link>
         </Button>
       </div>
 

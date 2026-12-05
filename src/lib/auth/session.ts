@@ -135,7 +135,7 @@ export const hasPermission = async (
 
 export const requireOrganizationContext = async (organizationId?: string) => {
   const session = await requireSession()
-  const activeOrganizationSlug = cookies().get(
+  const activeOrganizationSlug = (await cookies()).get(
     "barber_active_org",
   )?.value
   const membership = activeOrganizationSlug
@@ -146,9 +146,7 @@ export const requireOrganizationContext = async (organizationId?: string) => {
     const fallbackMembership = await getActiveMembership(session.user.id)
 
     if (fallbackMembership) {
-      redirect(
-        `/painel/${fallbackMembership.organizationSlug}/dashboard`,
-      )
+      redirect(`/painel/${fallbackMembership.organizationSlug}/dashboard`)
     }
 
     redirect("/criar-barbearia")
@@ -172,9 +170,7 @@ export const requirePermission = async (permission: PermissionKey) => {
   )
 
   if (!allowed) {
-    redirect(
-      `/painel/${context.membership.organizationSlug}/dashboard`,
-    )
+    redirect(`/painel/${context.membership.organizationSlug}/dashboard`)
   }
 
   return context

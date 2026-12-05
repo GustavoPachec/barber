@@ -20,9 +20,9 @@ import { deleteClient } from "@/src/modules/clients/actions"
 import { getClient, getClientAppointments } from "@/src/modules/clients/queries"
 
 interface ClientDetailPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const statusLabels: Record<string, string> = {
@@ -40,7 +40,8 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 })
 
-const ClientDetailPage = async ({ params }: ClientDetailPageProps) => {
+const ClientDetailPage = async (props: ClientDetailPageProps) => {
+  const params = await props.params
   const { session, membership } = await requireOrganizationContext()
   const canWrite = await hasPermission(
     session.user.id,

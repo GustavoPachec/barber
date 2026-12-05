@@ -24,12 +24,12 @@ import { getAppointment } from "@/src/modules/appointments/queries"
 import { listServices } from "@/src/modules/services/queries"
 
 interface AppointmentDetailPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
-  searchParams: {
+  }>
+  searchParams: Promise<{
     error?: string
-  }
+  }>
 }
 
 const statusLabels: Record<string, string> = {
@@ -72,10 +72,9 @@ const statusActions: Record<
   ],
 }
 
-const AppointmentDetailPage = async ({
-  params,
-  searchParams,
-}: AppointmentDetailPageProps) => {
+const AppointmentDetailPage = async (props: AppointmentDetailPageProps) => {
+  const searchParams = await props.searchParams
+  const params = await props.params
   const { session, membership } = await requireOrganizationContext()
   const canWrite = await hasPermission(
     session.user.id,
@@ -140,11 +139,11 @@ const AppointmentDetailPage = async ({
           </p>
         </div>
         <Button variant="outline" asChild>
-              <Link
-                href={`/painel/${membership.organizationSlug}/agenda?date=${dateKey}`}
-              >
-                Voltar
-              </Link>
+          <Link
+            href={`/painel/${membership.organizationSlug}/agenda?date=${dateKey}`}
+          >
+            Voltar
+          </Link>
         </Button>
       </div>
 

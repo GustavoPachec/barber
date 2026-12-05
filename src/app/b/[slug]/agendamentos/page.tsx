@@ -16,9 +16,9 @@ import { requireClientContext } from "@/src/modules/clients/auth"
 import { getClientAppointments } from "@/src/modules/clients/queries"
 
 interface ClientAppointmentsPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 const statusLabels: Record<string, string> = {
@@ -35,14 +35,10 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 })
 
-const ClientAppointmentsPage = async ({
-  params,
-}: ClientAppointmentsPageProps) => {
+const ClientAppointmentsPage = async (props: ClientAppointmentsPageProps) => {
+  const params = await props.params
   const { organization, client } = await requireClientContext(params.slug)
-  const appointments = await getClientAppointments(
-    organization.id,
-    client.id,
-  )
+  const appointments = await getClientAppointments(organization.id, client.id)
 
   return (
     <main className="min-h-screen bg-background">
@@ -129,8 +125,7 @@ const ClientAppointmentsPage = async ({
                           : "default"
                       }
                     >
-                      {statusLabels[appointment.status] ??
-                        appointment.status}
+                      {statusLabels[appointment.status] ?? appointment.status}
                     </Badge>
                   </div>
 
@@ -145,9 +140,7 @@ const ClientAppointmentsPage = async ({
                         Total
                       </span>
                       <span className="font-bold text-primary">
-                        {currencyFormatter.format(
-                          Number(appointment.total),
-                        )}
+                        {currencyFormatter.format(Number(appointment.total))}
                       </span>
                     </div>
                   </div>

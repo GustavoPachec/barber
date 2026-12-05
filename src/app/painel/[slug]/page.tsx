@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation"
 
 interface PanelOrganizationPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
-const PanelOrganizationPage = ({ params }: PanelOrganizationPageProps) => {
+const PanelOrganizationPage = async (props: PanelOrganizationPageProps) => {
+  const params = await props.params
   redirect(`/painel/${params.slug}/dashboard`)
 }
 

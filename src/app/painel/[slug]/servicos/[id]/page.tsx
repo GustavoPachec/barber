@@ -17,12 +17,13 @@ import { deleteService } from "@/src/modules/services/actions"
 import { getService } from "@/src/modules/services/queries"
 
 interface EditServicePageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
-const EditServicePage = async ({ params }: EditServicePageProps) => {
+const EditServicePage = async (props: EditServicePageProps) => {
+  const params = await props.params
   const { session, membership } = await requireOrganizationContext()
   const canWrite = await hasPermission(
     session.user.id,

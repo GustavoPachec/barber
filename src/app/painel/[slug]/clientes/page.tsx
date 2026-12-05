@@ -18,10 +18,10 @@ import {
 import { listClients } from "@/src/modules/clients/queries"
 
 interface ClientsPageProps {
-  searchParams: {
+  searchParams: Promise<{
     search?: string
     error?: string
-  }
+  }>
 }
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -29,7 +29,8 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 })
 
-const ClientsPage = async ({ searchParams }: ClientsPageProps) => {
+const ClientsPage = async (props: ClientsPageProps) => {
+  const searchParams = await props.searchParams
   const { session, membership } = await requireOrganizationContext()
   const clients = await listClients(
     membership.organizationId,
@@ -53,9 +54,7 @@ const ClientsPage = async ({ searchParams }: ClientsPageProps) => {
 
         {canWrite && (
           <Button asChild>
-            <Link
-              href={`/painel/${membership.organizationSlug}/clientes/new`}
-            >
+            <Link href={`/painel/${membership.organizationSlug}/clientes/new`}>
               <PlusIcon className="mr-2 h-4 w-4" />
               Novo cliente
             </Link>
@@ -137,10 +136,10 @@ const ClientsPage = async ({ searchParams }: ClientsPageProps) => {
 
                 <Button variant="outline" size="sm" className="w-full" asChild>
                   <Link
-                  href={`/painel/${membership.organizationSlug}/clientes/${client.id}`}
-                >
-                  Ver cliente
-                </Link>
+                    href={`/painel/${membership.organizationSlug}/clientes/${client.id}`}
+                  >
+                    Ver cliente
+                  </Link>
                 </Button>
               </CardContent>
             </Card>

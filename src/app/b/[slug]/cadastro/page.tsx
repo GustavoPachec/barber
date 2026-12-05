@@ -5,22 +5,24 @@ import { ClientSignUpForm } from "@/src/components/clients/client-auth-form"
 import { getOrganizationClientContext } from "@/src/modules/clients/auth"
 
 interface ClientSignUpPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
-const ClientSignUpPage = async ({ params }: ClientSignUpPageProps) => {
-  const { organization, session, client } =
-    await getOrganizationClientContext(params.slug)
+const ClientSignUpPage = async (props: ClientSignUpPageProps) => {
+  const params = await props.params
+  const { organization, session, client } = await getOrganizationClientContext(
+    params.slug,
+  )
 
   if (client) {
     redirect(`/b/${organization.slug}/agendamentos`)
   }
 
-  const currentSession = session as
-    | { user: { name?: string | null; email?: string | null } }
-    | null
+  const currentSession = session as {
+    user: { name?: string | null; email?: string | null }
+  } | null
 
   return (
     <main className="flex min-h-screen flex-col bg-background">

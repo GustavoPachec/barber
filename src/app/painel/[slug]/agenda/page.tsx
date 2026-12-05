@@ -23,9 +23,9 @@ import {
 import { listAppointmentsByDate } from "@/src/modules/appointments/queries"
 
 interface AgendaPageProps {
-  searchParams: {
+  searchParams: Promise<{
     date?: string
-  }
+  }>
 }
 
 const statusLabels: Record<string, string> = {
@@ -67,7 +67,8 @@ const resolveDate = (value?: string) => {
   return new Date()
 }
 
-const AgendaPage = async ({ searchParams }: AgendaPageProps) => {
+const AgendaPage = async (props: AgendaPageProps) => {
+  const searchParams = await props.searchParams
   const { session, membership } = await requireOrganizationContext()
   const dateValue = searchParams.date ?? format(new Date(), "yyyy-MM-dd")
   const currentDate = resolveDate(dateValue)
@@ -98,9 +99,7 @@ const AgendaPage = async ({ searchParams }: AgendaPageProps) => {
 
         {canWrite && (
           <Button asChild>
-            <Link
-              href={`/painel/${membership.organizationSlug}/agenda/balcao`}
-            >
+            <Link href={`/painel/${membership.organizationSlug}/agenda/balcao`}>
               <PlusIcon className="mr-2 h-4 w-4" />
               Adicionar balcão
             </Link>
@@ -151,9 +150,9 @@ const AgendaPage = async ({ searchParams }: AgendaPageProps) => {
           {canWrite && (
             <CardContent>
               <Button asChild>
-            <Link
-              href={`/painel/${membership.organizationSlug}/agenda/balcao`}
-            >
+                <Link
+                  href={`/painel/${membership.organizationSlug}/agenda/balcao`}
+                >
                   Adicionar atendimento de balcão
                 </Link>
               </Button>

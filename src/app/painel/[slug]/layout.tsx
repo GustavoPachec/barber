@@ -5,13 +5,16 @@ import DashboardNav from "@/src/components/dashboard/dashboard-nav"
 import SignOutButton from "@/src/components/dashboard/sign-out-button"
 import { requireOrganizationContextBySlug } from "@/src/lib/auth/session"
 
-export default async function DashboardLayout({
-  children,
-  params,
-}: Readonly<{
-  children: React.ReactNode
-  params: { slug: string }
-}>) {
+export default async function DashboardLayout(
+  props: Readonly<{
+    children: React.ReactNode
+    params: Promise<{ slug: string }>
+  }>,
+) {
+  const params = await props.params
+
+  const { children } = props
+
   const { session, membership } = await requireOrganizationContextBySlug(
     params.slug,
   )

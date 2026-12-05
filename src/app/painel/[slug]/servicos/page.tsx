@@ -17,9 +17,9 @@ import { listServices } from "@/src/modules/services/queries"
 import { deleteService } from "@/src/modules/services/actions"
 
 interface ServicesPageProps {
-  searchParams: {
+  searchParams: Promise<{
     error?: string
-  }
+  }>
 }
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -27,7 +27,8 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 })
 
-const ServicesPage = async ({ searchParams }: ServicesPageProps) => {
+const ServicesPage = async (props: ServicesPageProps) => {
+  const searchParams = await props.searchParams
   const { session, membership } = await requireOrganizationContext()
   const services = await listServices(membership.organizationId)
   const canWrite = await hasPermission(
@@ -48,9 +49,7 @@ const ServicesPage = async ({ searchParams }: ServicesPageProps) => {
 
         {canWrite && (
           <Button asChild>
-            <Link
-              href={`/painel/${membership.organizationSlug}/servicos/new`}
-            >
+            <Link href={`/painel/${membership.organizationSlug}/servicos/new`}>
               <PlusIcon className="mr-2 h-4 w-4" />
               Novo serviço
             </Link>

@@ -14,10 +14,10 @@ import { listUserMemberships, requireSession } from "@/src/lib/auth/session"
 import { createOrganization } from "@/src/modules/organizations/actions"
 
 interface OnboardingPageProps {
-  searchParams: {
+  searchParams: Promise<{
     error?: string
     name?: string
-  }
+  }>
 }
 
 const errorMessages: Record<string, string> = {
@@ -26,7 +26,8 @@ const errorMessages: Record<string, string> = {
   unknown: "Não foi possível criar a barbearia. Tente novamente.",
 }
 
-const OnboardingPage = async ({ searchParams }: OnboardingPageProps) => {
+const OnboardingPage = async (props: OnboardingPageProps) => {
+  const searchParams = await props.searchParams
   const session = await requireSession()
   const memberships = await listUserMemberships(session.user.id)
 

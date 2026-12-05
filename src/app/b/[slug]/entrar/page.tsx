@@ -5,14 +5,16 @@ import { ClientLoginForm } from "@/src/components/clients/client-auth-form"
 import { getOrganizationClientContext } from "@/src/modules/clients/auth"
 
 interface ClientLoginPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
-const ClientLoginPage = async ({ params }: ClientLoginPageProps) => {
-  const { organization, session, client } =
-    await getOrganizationClientContext(params.slug)
+const ClientLoginPage = async (props: ClientLoginPageProps) => {
+  const params = await props.params
+  const { organization, session, client } = await getOrganizationClientContext(
+    params.slug,
+  )
 
   if (client) {
     redirect(`/b/${organization.slug}/agendamentos`)
