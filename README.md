@@ -110,7 +110,7 @@ As rotas abaixo existem, mas usam placeholder e serão implementadas nas próxim
 
 ## Pré-requisitos
 
-- Node.js 20+
+- Node.js 26+
 - npm
 - Banco PostgreSQL acessível (Neon ou local)
 - Extensão PostgreSQL `btree_gist` para a constraint de conflito de agenda
