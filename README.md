@@ -1,28 +1,23 @@
 # FSW Barber
 
-SaaS multi-tenant para gestão de barbearias: agenda, clientes, profissionais, serviços, agendamento público e futuro módulo financeiro.
+Aplicação single-tenant para uma barbearia específica: agenda, clientes, profissionais, serviços e agendamento público.
 
 O projeto usa Next.js 14 (App Router), TypeScript, PostgreSQL/Neon, Drizzle ORM, Better Auth, Tailwind CSS e shadcn/ui.
 
 ## Status
 
-- Fase 0 — Fundação multi-tenant: concluída.
-- Fase 1 — Autenticação, RBAC e dashboard: concluída.
-- Fase 2 — Operacional (agenda, clientes, serviços, profissionais e reserva pública): concluída.
-- Fase 3 — Financeiro: próxima fase.
+Aplicação operando em modo single-tenant (uma única barbearia). O modelo de dados mantém a tabela de organização, mas a interface e as rotas não expõem mais o slug/multi-tenancy.
 
 Ver checklists em `docs/phase-0-checklist.md`, `docs/phase-1-checklist.md` e `docs/phase-2-checklist.md`.
 
 ## Funcionalidades
 
-### Proprietário e equipe
+### Administrador e equipe
 
-- Cadastro de proprietário com nome, e-mail, senha e nome da barbearia.
-- Criação da barbearia com slug público.
-- Login por e-mail/senha ou Google.
-- Painel isolado por organização em `/painel/[slug]`.
+- Conta de administrador criada pelo seed e login por e-mail/senha.
+- Painel único em `/painel`.
 - Controle de acesso por papéis: `OWNER`, `ADMIN` e `BARBER`.
-- Dashboard com indicadores operacionais.
+- Dashboard com indicadores operacionais e link público de agendamento para compartilhar.
 - CRUD de serviços, profissionais e clientes.
 - Horários de trabalho por profissional, com pausas e exceções.
 - Agenda diária com múltiplos serviços por agendamento.
@@ -34,65 +29,48 @@ Ver checklists em `docs/phase-0-checklist.md`, `docs/phase-1-checklist.md` e `do
 
 ### Cliente da barbearia
 
-- Página pública por barbearia em `/b/[slug]`.
-- Cadastro de cliente vinculado à barbearia.
-- Login por e-mail/senha, telefone/senha ou Google.
-- Agendamento online com seleção de serviços, profissional, data e horário.
-- Área do cliente com histórico em `/b/[slug]/agendamentos`.
-- Agendamento público exige cliente autenticado e vinculado à barbearia.
-- Cliente já existente por telefone é vinculado à nova conta.
+- Página pública única em `/` com apresentação da barbearia, serviços, profissionais e fluxo de agendamento.
+- Agendamento online sem cadastro: o cliente informa apenas nome e WhatsApp.
+- Cliente já existente por telefone é reaproveitado automaticamente.
+- Login opcional do cliente por e-mail ou número de telefone (com senha) e Google.
+- Área do cliente com histórico em `/agendamentos`.
+- Cliente que optar por criar conta é vinculado ao cadastro feito pelo telefone.
 
-### Ainda em estrutura inicial
+### Escopo atual
 
-As rotas abaixo existem, mas usam placeholder e serão implementadas nas próximas fases:
+A aplicação está focada no fluxo de barbearia: perfil de proprietário/admin, gestão de serviços, profissionais e clientes, e agendamento online pelo cliente. Os módulos de financeiro, estoque, vendas, relatórios, conversas e assistente foram removidos da navegação e das rotas para simplificar e manter a aplicação funcional.
 
-- `/painel/[slug]/financeiro`
-- `/painel/[slug]/estoque`
-- `/painel/[slug]/vendas`
-- `/painel/[slug]/relatorios`
-- `/painel/[slug]/conversas`
-- `/painel/[slug]/assistente`
+> As tabelas correspondentes permanecem no schema do banco (sem novas migrations), mas não são mais usadas pela interface. Podem ser reintroduzidas futuramente.
 
 ## Rotas principais
 
 ### Público e cliente
 
-| Rota | Descrição |
-| --- | --- |
-| `/` | Redireciona para `/b/[slug]` da barbearia padrão |
-| `/b/[slug]` | Home pública da barbearia e fluxo de agendamento |
-| `/b/[slug]/cadastro` | Cadastro do cliente na barbearia |
-| `/b/[slug]/entrar` | Login do cliente |
-| `/b/[slug]/agendamentos` | Histórico do cliente |
-| `/agendar/[slug]` | Redirecionamento legado para `/b/[slug]` |
+| Rota                   | Descrição                                                                 |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `/`                    | Apresentação da barbearia, serviços, profissionais e agendamento online    |
+| `/entrar`              | Login do cliente (e-mail ou telefone com senha)                            |
+| `/entrar?tipo=admin`   | Login do administrador/dono da barbearia                                   |
+| `/cadastro`            | Cadastro de cliente                                                        |
+| `/agendamentos`        | Histórico de agendamentos do cliente                                        |
 
-### Proprietário
+### Painel (admin)
 
-| Rota | Descrição |
-| --- | --- |
-| `/cadastro` | Criação da conta de proprietário |
-| `/entrar` | Login do proprietário |
-| `/criar-barbearia` | Criação da organização após o cadastro |
-| `/painel` | Seleção de barbearia ou redirecionamento |
-| `/painel/[slug]` | Redireciona para o dashboard da organização |
-| `/painel/[slug]/dashboard` | Dashboard |
-| `/painel/[slug]/agenda` | Agenda diária |
-| `/painel/[slug]/agenda/balcao` | Atendimento de balcão |
-| `/painel/[slug]/agenda/[id]` | Detalhe do agendamento |
-| `/painel/[slug]/clientes` | Clientes |
-| `/painel/[slug]/clientes/new` | Novo cliente |
-| `/painel/[slug]/clientes/[id]` | Detalhe do cliente |
-| `/painel/[slug]/profissionais` | Profissionais |
-| `/painel/[slug]/profissionais/new` | Novo profissional |
-| `/painel/[slug]/profissionais/[id]` | Detalhe do profissional |
-| `/painel/[slug]/servicos` | Serviços |
-| `/painel/[slug]/servicos/new` | Novo serviço |
-| `/painel/[slug]/servicos/[id]` | Detalhe do serviço |
-
-### Redirecionamentos legados
-
-- `/sign-in` → `/entrar`
-- `/onboarding` → `/criar-barbearia`
+| Rota                                | Descrição                    |
+| ----------------------------------- | ---------------------------- |
+| `/painel`                           | Dashboard                    |
+| `/painel/agenda`                    | Agenda diária                |
+| `/painel/agenda/balcao`             | Atendimento de balcão        |
+| `/painel/agenda/[id]`               | Detalhe do agendamento       |
+| `/painel/clientes`                  | Clientes                     |
+| `/painel/clientes/new`              | Novo cliente                 |
+| `/painel/clientes/[id]`             | Detalhe do cliente           |
+| `/painel/profissionais`             | Profissionais                |
+| `/painel/profissionais/new`         | Novo profissional            |
+| `/painel/profissionais/[id]`        | Detalhe do profissional      |
+| `/painel/servicos`                  | Serviços                     |
+| `/painel/servicos/new`              | Novo serviço                 |
+| `/painel/servicos/[id]`             | Detalhe do serviço           |
 
 ## Stack
 
@@ -175,19 +153,15 @@ Popule o banco com dados de demonstração:
 npm run db:seed
 ```
 
-O seed cria duas organizações:
+O seed cria uma barbearia demo:
 
-- `alpha`
-- `beta`
+- `alpha` (`Barbearia Alpha`)
 
 Contas demo, senha `demo1234`:
 
 - `owner@alpha.dev`
 - `admin@alpha.dev`
 - `barber@alpha.dev`
-- `owner@beta.dev`
-- `admin@beta.dev`
-- `barber@beta.dev`
 
 Valide o isolamento multi-tenant:
 
@@ -222,45 +196,42 @@ npm start
 
 ## Scripts
 
-| Script | Descrição |
-| --- | --- |
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera o build de produção |
-| `npm start` | Inicia o build de produção |
-| `npm run lint` | Executa o ESLint |
-| `npm run typecheck` | Executa o TypeScript sem emitir arquivos |
-| `npm run db:generate` | Gera migration Drizzle a partir do schema |
-| `npm run db:migrate` | Aplica migrations pendentes |
-| `npm run db:push` | Sincroniza schema diretamente (uso experimental) |
-| `npm run db:seed` | Popula o banco com dados demo |
-| `npm run db:verify` | Valida isolamento multi-tenant |
-| `npm run db:test-booking` | Testa conflito concorrente de agenda |
-| `npm run db:studio` | Abre o Drizzle Studio |
-| `npm run db:check` | Verifica o histórico de migrations |
+| Script                    | Descrição                                        |
+| ------------------------- | ------------------------------------------------ |
+| `npm run dev`             | Inicia o servidor de desenvolvimento             |
+| `npm run build`           | Gera o build de produção                         |
+| `npm start`               | Inicia o build de produção                       |
+| `npm run lint`            | Executa o ESLint                                 |
+| `npm run typecheck`       | Executa o TypeScript sem emitir arquivos         |
+| `npm run db:generate`     | Gera migration Drizzle a partir do schema        |
+| `npm run db:migrate`      | Aplica migrations pendentes                      |
+| `npm run db:push`         | Sincroniza schema diretamente (uso experimental) |
+| `npm run db:seed`         | Popula o banco com dados demo                    |
+| `npm run db:verify`       | Valida isolamento multi-tenant                   |
+| `npm run db:test-booking` | Testa conflito concorrente de agenda             |
+| `npm run db:studio`       | Abre o Drizzle Studio                            |
+| `npm run db:check`        | Verifica o histórico de migrations               |
 
-## Autenticação e multi-tenancy
+## Autenticação e single-tenancy
 
 - Better Auth fica em `/api/better-auth`.
-- Proprietários usam sessão Better Auth + `memberships`.
+- Administradores usam sessão Better Auth + `memberships`.
 - Clientes usam a mesma autenticação, mas são vinculados por `clients.auth_user_id`.
-- Um usuário pode ser cliente de mais de uma barbearia.
 - O login por telefone usa o plugin `username` do Better Auth.
-- O painel usa `/painel/[slug]` e valida se o usuário tem membership na organização.
-- A organização ativa do painel é mantida no cookie `barber_active_org`.
-- A home `/` usa `DEFAULT_ORGANIZATION_SLUG`; sem essa variável, usa a primeira organização não removida.
+- Login unificado em `/entrar`; cliente entra com e-mail ou telefone, admin usa `/entrar?tipo=admin`. O destino é decidido por papel (admin → `/painel`, cliente → `/agendamentos`).
+- O painel em `/painel` usa a barbearia padrão (`DEFAULT_ORGANIZATION_SLUG` ou a primeira organização não removida).
+- A home `/` é a própria página pública de agendamento da barbearia padrão.
 
 ## Estrutura do projeto
 
 ```text
 src/
   app/
-    (auth)/                 # cadastro, login e criação de barbearia
-    b/[slug]/               # área pública e cliente
-    painel/[slug]/          # painel do proprietário
+    (auth)/                 # login e cadastro de cliente
+    agendamentos/           # área do cliente
+    painel/                 # painel do administrador
     api/better-auth/        # rotas do Better Auth
-    api/auth/               # NextAuth legado
   components/
-    auth/
     booking/
     clients/
     dashboard/
@@ -270,6 +241,7 @@ src/
     permissions/
   modules/
     appointments/
+    auth/
     clients/
     organizations/
     professionals/
@@ -280,29 +252,22 @@ docs/                       # checklists de fases e ADRs
 
 ## Legado
 
-Ainda existem partes do projeto tutorial original:
-
-- Páginas `/barbershops` e `/bookings`.
-- NextAuth em `/api/auth/[...nextauth]`.
-- Schema Prisma.
-- UI antiga em `src/app/_components`.
-
-Essas partes serão removidas ou migradas gradualmente. O fluxo principal atual é Better Auth + Drizzle.
+O fluxo principal atual é Better Auth + Drizzle. As rotas e a UI do tutorial original (`/barbershops`, `/bookings`, `/agendar`, `/api/auth/[...nextauth]`, componentes antigos em `src/app/_components`) foram removidas para simplificar a aplicação.
 
 ## Próxima fase
 
-Fase 3 — Financeiro:
+Evolução do fluxo de barbearia:
 
-- pagamentos parciais e múltiplos;
-- receitas e despesas;
-- contas a pagar e receber;
-- caixa e fechamento;
-- relatórios e indicadores financeiros.
+- refinamento da experiência de agendamento público;
+- notificações de confirmação e lembrete;
+- melhorias de UI/UX com shadcn/ui.
+
+Os módulos de financeiro, estoque, vendas, relatórios, conversas e assistente ficam pausados e podem retornar em fase futura.
 
 ## Limitações conhecidas
 
 - RLS no PostgreSQL ainda não está implementado; o isolamento é garantido na camada de aplicação.
 - Cobertura de testes E2E ainda é manual.
-- Timezone por organização ainda não está configurado.
+- Timezone por barbearia ainda não está configurado.
 - Rate limit e proteção anti-spam na reserva pública estão pendentes.
 - Notificações de confirmação e lembrete estão pendentes.

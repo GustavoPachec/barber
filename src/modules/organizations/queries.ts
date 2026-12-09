@@ -13,18 +13,26 @@ export const getOrganizationBySlug = async (slug: string) => {
 }
 
 export const getDefaultOrganizationSlug = async () => {
+  const organization = await getDefaultOrganization()
+  return organization?.slug ?? null
+}
+
+export const getDefaultOrganization = async () => {
   const configuredSlug = process.env.DEFAULT_ORGANIZATION_SLUG?.trim()
 
   if (configuredSlug) {
-    return configuredSlug
+    const configured = await getOrganizationBySlug(configuredSlug)
+    if (configured) {
+      return configured
+    }
   }
 
   const [organization] = await db
-    .select({ slug: organizations.slug })
+    .select()
     .from(organizations)
     .where(isNull(organizations.deletedAt))
     .orderBy(asc(organizations.createdAt))
     .limit(1)
 
-  return organization?.slug ?? null
+  return organization ?? null
 }

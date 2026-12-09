@@ -3,7 +3,6 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { Toaster } from "sonner"
 import Footer from "./_components/footer"
-import AuthProvider from "./_providers/auth"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -37,12 +36,10 @@ export default function RootLayout({
       <body
         className={`${inter.className} bg-background text-foreground antialiased`}
       >
-        <AuthProvider>
-          <div className="flex h-screen flex-col overflow-hidden">
-            <div className="flex-1 overflow-y-auto">{children}</div>
-            <Footer />
-          </div>
-        </AuthProvider>
+        <div className="flex h-screen flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto">{children}</div>
+          <Footer />
+        </div>
         <Toaster richColors position="top-right" />
       </body>
     </html>

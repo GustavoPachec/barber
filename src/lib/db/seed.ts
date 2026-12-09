@@ -857,19 +857,8 @@ const main = async () => {
       "Barbearia moderna com atendimento personalizado, ambiente climatizado e profissionais especializados.",
   })
 
-  const beta = await seedOrganization({
-    name: "Barbearia Beta",
-    slug: "beta",
-    phone: "5511988880002",
-    email: "contato@beta.dev",
-    address: "Av. Paulista, 200 - São Paulo, SP",
-    description:
-      "Especializada em cortes clássicos, barba e experiência premium para nossos clientes.",
-  })
-
   console.log("Seed concluído:")
   console.log(`- ${alpha.organization.name} (${alpha.organization.slug})`)
-  console.log(`- ${beta.organization.name} (${beta.organization.slug})`)
 }
 
 main()

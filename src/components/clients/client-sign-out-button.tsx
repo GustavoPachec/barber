@@ -5,18 +5,12 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/src/app/_components/ui/button"
 import { signOut } from "@/src/lib/auth/client"
 
-interface ClientSignOutButtonProps {
-  organizationSlug: string
-}
-
-const ClientSignOutButton = ({
-  organizationSlug,
-}: ClientSignOutButtonProps) => {
+const ClientSignOutButton = () => {
   const router = useRouter()
 
   const handleSignOut = async () => {
     await signOut()
-    router.push(`/b/${organizationSlug}`)
+    router.push("/")
     router.refresh()
   }
 

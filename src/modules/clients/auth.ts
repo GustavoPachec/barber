@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { getSession } from "@/src/lib/auth/session"
 import { db } from "@/src/lib/db"
 import { clients } from "@/src/lib/db/schema"
-import { getOrganizationBySlug } from "@/src/modules/organizations/queries"
+import { getDefaultOrganization } from "@/src/modules/organizations/queries"
 
 export const getClientForAuthUser = async (
   organizationId: string,
@@ -24,8 +24,8 @@ export const getClientForAuthUser = async (
   return client ?? null
 }
 
-export const getOrganizationClientContext = async (slug: string) => {
-  const organization = await getOrganizationBySlug(slug)
+export const getDefaultClientContext = async () => {
+  const organization = await getDefaultOrganization()
 
   if (!organization) {
     notFound()
@@ -37,16 +37,13 @@ export const getOrganizationClientContext = async (slug: string) => {
     return { organization, session: null, client: null }
   }
 
-  const client = await getClientForAuthUser(
-    organization.id,
-    session.user.id,
-  )
+  const client = await getClientForAuthUser(organization.id, session.user.id)
 
   return { organization, session, client }
 }
 
-export const requireClientContext = async (slug: string) => {
-  const organization = await getOrganizationBySlug(slug)
+export const requireDefaultClientContext = async () => {
+  const organization = await getDefaultOrganization()
 
   if (!organization) {
     notFound()
@@ -55,16 +52,13 @@ export const requireClientContext = async (slug: string) => {
   const session = await getSession()
 
   if (!session?.user) {
-    redirect(`/b/${slug}/entrar`)
+    redirect("/entrar")
   }
 
-  const client = await getClientForAuthUser(
-    organization.id,
-    session.user.id,
-  )
+  const client = await getClientForAuthUser(organization.id, session.user.id)
 
   if (!client) {
-    redirect(`/b/${slug}/cadastro?complete=1`)
+    redirect("/cadastro?complete=1")
   }
 
   return { organization, session, client }

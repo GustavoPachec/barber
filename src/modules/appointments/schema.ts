@@ -41,6 +41,8 @@ export const publicBookingSchema = z.object({
     .min(1, "Selecione ao menos um serviço"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
   time: z.string().regex(/^\d{2}:\d{2}$/, "Horário inválido"),
+  clientName: z.string().trim().min(2, "Informe seu nome").max(120),
+  clientPhone: z.string().trim().min(10, "Informe seu WhatsApp").max(30),
 })
 
 export const statusUpdateSchema = z.object({

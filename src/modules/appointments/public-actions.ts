@@ -8,6 +8,7 @@ import {
   appointmentItems,
   appointmentStatusHistory,
   appointments,
+  clients,
   professionals,
 } from "@/src/lib/db/schema"
 import { getClientForAuthUser } from "@/src/modules/clients/auth"
@@ -74,6 +75,8 @@ export const createPublicBookingAction = async (input: {
   serviceIds: string[]
   date: string
   time: string
+  clientName: string
+  clientPhone: string
 }) => {
   const parsed = publicBookingSchema.safeParse(input)
 
@@ -83,32 +86,20 @@ export const createPublicBookingAction = async (input: {
     }
   }
 
-  const organization = await getOrganizationBySlug(
-    parsed.data.organizationSlug,
-  )
+  const organization = await getOrganizationBySlug(parsed.data.organizationSlug)
 
   if (!organization) {
     return { error: "Barbearia não encontrada." }
   }
 
   const session = await getSession()
+  const authenticatedClient = session?.user
+    ? await getClientForAuthUser(organization.id, session.user.id)
+    : null
+  const phoneE164 = parsed.data.clientPhone.replace(/\D/g, "")
 
-  if (!session?.user) {
-    return {
-      error: "Entre ou crie sua conta na barbearia para confirmar o agendamento.",
-    }
-  }
-
-  const client = await getClientForAuthUser(
-    organization.id,
-    session.user.id,
-  )
-
-  if (!client) {
-    return {
-      error:
-        "Conclua seu cadastro de cliente da barbearia antes de agendar.",
-    }
+  if (phoneE164.length < 10) {
+    return { error: "Informe um WhatsApp válido com DDD." }
   }
 
   const [professional] = await db
@@ -140,6 +131,31 @@ export const createPublicBookingAction = async (input: {
       return { error: "Horário indisponível. Escolha outro horário." }
     }
 
+    const [clientByPhone] = await db
+      .select()
+      .from(clients)
+      .where(
+        and(
+          eq(clients.organizationId, organization.id),
+          eq(clients.phoneE164, phoneE164),
+          isNull(clients.deletedAt),
+        ),
+      )
+      .limit(1)
+
+    if (
+      session?.user &&
+      !authenticatedClient &&
+      clientByPhone?.authUserId &&
+      clientByPhone.authUserId !== session.user.id
+    ) {
+      return {
+        error:
+          "Este WhatsApp já está vinculado a outra conta. Entre com essa conta ou use outro número.",
+      }
+    }
+
+    const existingClient = authenticatedClient ?? clientByPhone ?? null
     const items = availability.items
     const totalDuration = availability.totalDuration
     const total = items
@@ -149,11 +165,53 @@ export const createPublicBookingAction = async (input: {
     const endsAt = new Date(startsAt.getTime() + totalDuration * 60 * 1000)
 
     const appointmentId = await db.transaction(async (tx) => {
+      let clientId: string
+
+      if (existingClient) {
+        const updates: {
+          name: string
+          updatedAt: Date
+          authUserId?: string
+          email?: string | null
+        } = {
+          name:
+            authenticatedClient || !existingClient.authUserId
+              ? parsed.data.clientName
+              : existingClient.name,
+          updatedAt: new Date(),
+        }
+
+        if (session?.user && !existingClient.authUserId) {
+          updates.authUserId = session.user.id
+          updates.email = existingClient.email ?? session.user.email ?? null
+        }
+
+        await tx
+          .update(clients)
+          .set(updates)
+          .where(eq(clients.id, existingClient.id))
+
+        clientId = existingClient.id
+      } else {
+        const [createdClient] = await tx
+          .insert(clients)
+          .values({
+            organizationId: organization.id,
+            name: parsed.data.clientName,
+            phoneE164,
+            email: session?.user?.email ?? null,
+            authUserId: session?.user?.id ?? null,
+          })
+          .returning({ id: clients.id })
+
+        clientId = createdClient.id
+      }
+
       const [appointment] = await tx
         .insert(appointments)
         .values({
           organizationId: organization.id,
-          clientId: client.id,
+          clientId,
           professionalId: parsed.data.professionalId,
           status: "PENDING",
           startsAt,
@@ -190,9 +248,10 @@ export const createPublicBookingAction = async (input: {
       return appointment.id
     })
 
-    revalidatePath(`/b/${organization.slug}`)
-    revalidatePath(`/b/${organization.slug}/agendamentos`)
-    revalidatePath(`/painel/${organization.slug}/agenda`)
+    revalidatePath(`/`)
+    revalidatePath(`/agendamentos`)
+    revalidatePath(`/painel/agenda`)
+    revalidatePath(`/painel/clientes`)
 
     return {
       success: true,

@@ -1,15 +1,9 @@
 "use client"
 
 import {
-  BarChart3Icon,
   CalendarIcon,
-  CreditCardIcon,
   LayoutDashboardIcon,
-  MessageSquareIcon,
-  PackageIcon,
   ScissorsIcon,
-  ShoppingCartIcon,
-  SparklesIcon,
   UsersIcon,
   UserSquare2Icon,
 } from "lucide-react"
@@ -18,7 +12,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/src/app/_lib/utils"
 
 const links = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
+  { href: "", label: "Dashboard", icon: LayoutDashboardIcon },
   { href: "/agenda", label: "Agenda", icon: CalendarIcon },
   { href: "/clientes", label: "Clientes", icon: UsersIcon },
   {
@@ -27,25 +21,15 @@ const links = [
     icon: UserSquare2Icon,
   },
   { href: "/servicos", label: "Serviços", icon: ScissorsIcon },
-  { href: "/financeiro", label: "Financeiro", icon: CreditCardIcon },
-  { href: "/estoque", label: "Estoque", icon: PackageIcon },
-  { href: "/vendas", label: "Vendas", icon: ShoppingCartIcon },
-  { href: "/relatorios", label: "Relatórios", icon: BarChart3Icon },
-  { href: "/conversas", label: "Conversas", icon: MessageSquareIcon },
-  { href: "/assistente", label: "Assistente", icon: SparklesIcon },
 ]
 
 interface DashboardNavProps {
-  organizationSlug: string
   horizontal?: boolean
 }
 
-const DashboardNav = ({
-  organizationSlug,
-  horizontal = false,
-}: DashboardNavProps) => {
+const DashboardNav = ({ horizontal = false }: DashboardNavProps) => {
   const pathname = usePathname()
-  const basePath = `/painel/${organizationSlug}`
+  const basePath = "/painel"
 
   return (
     <nav
@@ -59,7 +43,9 @@ const DashboardNav = ({
         const Icon = link.icon
         const href = `${basePath}${link.href}`
         const isActive =
-          pathname === href || pathname.startsWith(`${href}/`)
+          link.href === ""
+            ? pathname === basePath
+            : pathname === href || pathname.startsWith(`${href}/`)
 
         return (
           <Link

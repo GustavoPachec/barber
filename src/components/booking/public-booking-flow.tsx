@@ -2,12 +2,7 @@
 
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
-import {
-  CheckCircle2Icon,
-  Loader2Icon,
-  LogInIcon,
-  UserPlusIcon,
-} from "lucide-react"
+import { CheckCircle2Icon, Loader2Icon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/src/app/_components/ui/button"
@@ -34,6 +29,8 @@ interface PublicBookingFlowProps {
   professionalServiceIds: Record<string, string[]>
   isAuthenticated: boolean
   clientName?: string | null
+  clientPhone?: string | null
+  whatsappUrl?: string | null
 }
 
 interface BookingSuccess {
@@ -58,9 +55,25 @@ const PublicBookingFlow = ({
   professionalServiceIds,
   isAuthenticated,
   clientName,
+  clientPhone,
+  whatsappUrl,
 }: PublicBookingFlowProps) => {
-  const [serviceIds, setServiceIds] = useState<string[]>([])
-  const [professionalId, setProfessionalId] = useState("")
+  const [serviceIds, setServiceIds] = useState<string[]>(() =>
+    services.length === 1 ? [services[0].id] : [],
+  )
+  const [professionalId, setProfessionalId] = useState(() => {
+    if (services.length !== 1) {
+      return ""
+    }
+
+    const eligible = professionals.filter((professional) =>
+      professionalServiceIds[professional.id]?.includes(services[0].id),
+    )
+
+    return eligible.length === 1 ? eligible[0].id : ""
+  })
+  const [clientNameValue, setClientNameValue] = useState(clientName ?? "")
+  const [clientPhoneValue, setClientPhoneValue] = useState(clientPhone ?? "")
   const [date, setDate] = useState(format(new Date(), "yyyy-MM-dd"))
   const [time, setTime] = useState("")
   const [slots, setSlots] = useState<string[]>([])
@@ -83,6 +96,15 @@ const PublicBookingFlow = ({
 
   useEffect(() => {
     if (
+      !professionalId &&
+      serviceIds.length > 0 &&
+      eligibleProfessionals.length === 1
+    ) {
+      setProfessionalId(eligibleProfessionals[0].id)
+      return
+    }
+
+    if (
       professionalId &&
       !eligibleProfessionals.some(
         (professional) => professional.id === professionalId,
@@ -90,7 +112,7 @@ const PublicBookingFlow = ({
     ) {
       setProfessionalId("")
     }
-  }, [eligibleProfessionals, professionalId])
+  }, [eligibleProfessionals, professionalId, serviceIds.length])
 
   useEffect(() => {
     if (!professionalId || serviceIds.length === 0 || !date) {
@@ -159,6 +181,17 @@ const PublicBookingFlow = ({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
+
+    if (!clientNameValue.trim()) {
+      setError("Informe seu nome.")
+      return
+    }
+
+    if (clientPhoneValue.replace(/\D/g, "").length < 10) {
+      setError("Informe um WhatsApp válido com DDD.")
+      return
+    }
+
     setIsSubmitting(true)
 
     const result = await createPublicBookingAction({
@@ -167,6 +200,8 @@ const PublicBookingFlow = ({
       serviceIds,
       date,
       time,
+      clientName: clientNameValue.trim(),
+      clientPhone: clientPhoneValue,
     })
 
     setIsSubmitting(false)
@@ -194,7 +229,7 @@ const PublicBookingFlow = ({
           <div>
             <h2 className="text-xl font-bold">Agendamento solicitado!</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              A barbearia vai confirmar seu horário.
+              A barbearia vai confirmar seu horário pelo WhatsApp.
             </p>
           </div>
 
@@ -220,11 +255,18 @@ const PublicBookingFlow = ({
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button asChild>
-              <Link href={`/b/${organizationSlug}/agendamentos`}>
-                Meus agendamentos
-              </Link>
-            </Button>
+            {isAuthenticated && (
+              <Button asChild>
+                <Link href="/agendamentos">Meus agendamentos</Link>
+              </Button>
+            )}
+            {!isAuthenticated && whatsappUrl && (
+              <Button asChild>
+                <a href={whatsappUrl} target="_blank" rel="noreferrer">
+                  Falar no WhatsApp
+                </a>
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -266,7 +308,7 @@ const PublicBookingFlow = ({
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => toggleService(service.id)}
-                    className="mt-1 h-4 w-4 rounded border-input"
+                    className="mt-1 h-4 w-4 rounded border-input accent-primary"
                   />
                   <span>
                     <span className="block font-medium">{service.name}</span>
@@ -377,36 +419,51 @@ const PublicBookingFlow = ({
       )}
 
       <div className="space-y-3 border-t border-border/60 pt-4">
-        <h3 className="text-sm font-semibold">5. Sua conta</h3>
-        {isAuthenticated ? (
-          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-            Agendando como{" "}
-            <span className="font-medium text-foreground">
-              {clientName ?? "cliente"}
-            </span>
-            .
-          </p>
-        ) : (
-          <div className="space-y-3 rounded-md border border-primary/20 bg-primary/5 p-3">
-            <p className="text-sm text-muted-foreground">
-              Para confirmar, entre ou crie sua conta nesta barbearia.
-            </p>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button asChild variant="outline" className="flex-1">
-                <Link href={`/b/${organizationSlug}/entrar`}>
-                  <LogInIcon className="mr-2 h-4 w-4" />
-                  Entrar
-                </Link>
-              </Button>
-              <Button asChild className="flex-1">
-                <Link href={`/b/${organizationSlug}/cadastro`}>
-                  <UserPlusIcon className="mr-2 h-4 w-4" />
-                  Criar conta
-                </Link>
-              </Button>
-            </div>
+        <h3 className="text-sm font-semibold">5. Seus dados</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2">
+            <label htmlFor="public-client-name" className="text-sm font-medium">
+              Seu nome
+            </label>
+            <input
+              id="public-client-name"
+              autoComplete="name"
+              placeholder="Seu nome"
+              value={clientNameValue}
+              onChange={(event) => setClientNameValue(event.target.value)}
+              className={inputClassName}
+              maxLength={120}
+              readOnly={isAuthenticated}
+              required
+            />
           </div>
-        )}
+
+          <div className="space-y-2">
+            <label
+              htmlFor="public-client-phone"
+              className="text-sm font-medium"
+            >
+              WhatsApp
+            </label>
+            <input
+              id="public-client-phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="(11) 99999-9999"
+              value={clientPhoneValue}
+              onChange={(event) => setClientPhoneValue(event.target.value)}
+              className={inputClassName}
+              maxLength={30}
+              readOnly={isAuthenticated}
+              required
+            />
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {isAuthenticated
+            ? `Agendando como ${clientName ?? "cliente"}.`
+            : "Não precisa criar conta. A barbearia confirma pelo WhatsApp."}
+        </p>
       </div>
 
       {error && (
@@ -415,28 +472,26 @@ const PublicBookingFlow = ({
         </p>
       )}
 
-      {isAuthenticated && (
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={
-            isSubmitting ||
-            !professionalId ||
-            serviceIds.length === 0 ||
-            !date ||
-            !time
-          }
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-              Agendando...
-            </>
-          ) : (
-            "Confirmar agendamento"
-          )}
-        </Button>
-      )}
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={
+          isSubmitting ||
+          !professionalId ||
+          serviceIds.length === 0 ||
+          !date ||
+          !time
+        }
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+            Agendando...
+          </>
+        ) : (
+          "Confirmar agendamento"
+        )}
+      </Button>
 
       <p className="text-center text-xs text-muted-foreground">
         O horário fica pendente até a confirmação da barbearia.

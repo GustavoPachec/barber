@@ -113,8 +113,8 @@ export const completeClientRegistration = async (input: {
     }
   }
 
-  revalidatePath(`/b/${organization.slug}`)
-  revalidatePath(`/b/${organization.slug}/agendamentos`)
+  revalidatePath(`/`)
+  revalidatePath(`/agendamentos`)
 
   return { success: true }
 }

@@ -1,15 +1,42 @@
 import { redirect } from "next/navigation"
-import SignUpForm from "@/src/components/auth/sign-up-form"
+import { ClientSignUpForm } from "@/src/components/clients/client-auth-form"
 import { getSession } from "@/src/lib/auth/session"
+import { getClientForAuthUser } from "@/src/modules/clients/auth"
+import { getDefaultOrganization } from "@/src/modules/organizations/queries"
 
-const OwnerSignUpPage = async () => {
+const ClientSignUpPage = async () => {
+  const organization = await getDefaultOrganization()
+
+  if (!organization) {
+    redirect("/")
+  }
+
   const session = await getSession()
 
   if (session?.user) {
-    redirect("/painel")
+    const client = await getClientForAuthUser(
+      organization.id,
+      session.user.id,
+    )
+
+    if (client) {
+      redirect("/agendamentos")
+    }
   }
 
-  return <SignUpForm />
+  const currentSession = session as {
+    user: { name?: string | null; email?: string | null }
+  } | null
+
+  return (
+    <ClientSignUpForm
+      organizationSlug={organization.slug}
+      organizationName={organization.name}
+      mode={session?.user ? "complete" : "signup"}
+      defaultName={currentSession?.user.name}
+      defaultEmail={currentSession?.user.email}
+    />
+  )
 }
 
-export default OwnerSignUpPage
+export default ClientSignUpPage

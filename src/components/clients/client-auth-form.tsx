@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/src/app/_components/ui/card"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
 import { signIn, signUp } from "@/src/lib/auth/client"
+import { resolvePostLoginPath } from "@/src/modules/auth/post-login"
 import { completeClientRegistration } from "@/src/modules/clients/auth-actions"
 
 const GoogleIcon = () => (
@@ -113,7 +114,7 @@ export const ClientSignUpForm = ({
       return
     }
 
-    router.push(`/b/${organizationSlug}/agendamentos`)
+    router.push("/agendamentos")
     router.refresh()
   }
 
@@ -121,7 +122,7 @@ export const ClientSignUpForm = ({
     setError(null)
     await signIn.social({
       provider: "google",
-      callbackURL: `/b/${organizationSlug}/cadastro?complete=1`,
+      callbackURL: `/cadastro?complete=1`,
     })
   }
 
@@ -278,7 +279,7 @@ export const ClientSignUpForm = ({
             <p className="text-center text-xs text-muted-foreground">
               Já tem conta?{" "}
               <Link
-                href={`/b/${organizationSlug}/entrar`}
+                href="/entrar"
                 className="font-medium text-primary"
               >
                 Entrar
@@ -292,13 +293,13 @@ export const ClientSignUpForm = ({
 }
 
 interface ClientLoginFormProps {
-  organizationSlug: string
   organizationName: string
+  variant?: "client" | "admin"
 }
 
 export const ClientLoginForm = ({
-  organizationSlug,
   organizationName,
+  variant = "client",
 }: ClientLoginFormProps) => {
   const router = useRouter()
   const [identifier, setIdentifier] = useState("")
@@ -329,7 +330,8 @@ export const ClientLoginForm = ({
       return
     }
 
-    router.push(`/b/${organizationSlug}/agendamentos`)
+    const path = await resolvePostLoginPath()
+    router.push(path)
     router.refresh()
   }
 
@@ -337,7 +339,7 @@ export const ClientLoginForm = ({
     setError(null)
     await signIn.social({
       provider: "google",
-      callbackURL: `/b/${organizationSlug}/cadastro?complete=1`,
+      callbackURL: `/painel`,
     })
   }
 
@@ -350,7 +352,9 @@ export const ClientLoginForm = ({
           </div>
           <h1 className="text-2xl font-bold">Entrar</h1>
           <p className="text-sm text-muted-foreground">
-            Acesse sua conta de cliente da {organizationName}.
+            {variant === "admin"
+              ? `Acesse o painel da ${organizationName}.`
+              : `Acesse sua conta para acompanhar agendamentos.`}
           </p>
         </div>
 
@@ -422,15 +426,18 @@ export const ClientLoginForm = ({
           Continuar com Google
         </Button>
 
-        <p className="text-center text-xs text-muted-foreground">
-          Ainda não tem conta?{" "}
-          <Link
-            href={`/b/${organizationSlug}/cadastro`}
-            className="font-medium text-primary"
-          >
-            Criar conta
-          </Link>
-        </p>
+        {variant === "client" ? (
+          <p className="text-center text-xs text-muted-foreground">
+            Ainda não tem conta?{" "}
+            <Link href="/cadastro" className="font-medium text-primary">
+              Criar conta
+            </Link>
+          </p>
+        ) : (
+          <p className="text-center text-xs text-muted-foreground">
+            Acesso restrito ao proprietário da barbearia.
+          </p>
+        )}
       </CardContent>
     </Card>
   )

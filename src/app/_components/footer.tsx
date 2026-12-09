@@ -1,15 +1,15 @@
-import { Card, CardContent } from "./ui/card"
+import { ScissorsIcon } from "lucide-react"
 
 const Footer = () => {
   return (
-    <footer>
-      <Card>
-        <CardContent className="px-5 py-6">
-          <p className="text-sm text-gray-400">
-            © 2023 Copyright <span className="font-bold">FSW Barber</span>
-          </p>
-        </CardContent>
-      </Card>
+    <footer className="border-t border-border/60 bg-background/80 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-4 text-sm text-muted-foreground">
+        <ScissorsIcon className="h-3.5 w-3.5" />
+        <span>
+          © {new Date().getFullYear()}{" "}
+          <span className="font-semibold text-foreground">FSW Barber</span>
+        </span>
+      </div>
     </footer>
   )
 }
