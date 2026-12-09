@@ -208,13 +208,13 @@ export const createWalkInAppointmentAction = async (formData: FormData) => {
   })
 
   if (!parsed.success) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=invalid`)
+    redirect(`/painel/agenda/balcao?error=invalid`)
   }
 
   const today = format(new Date(), "yyyy-MM-dd")
 
   if (parsed.data.date !== today) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=today`)
+    redirect(`/painel/agenda/balcao?error=today`)
   }
 
   const clientId = await resolveWalkInClient({
@@ -226,7 +226,7 @@ export const createWalkInAppointmentAction = async (formData: FormData) => {
   })
 
   if (!clientId) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=client`)
+    redirect(`/painel/agenda/balcao?error=client`)
   }
 
   const { professionalId, serviceIds, date, time, notes } = parsed.data
@@ -242,11 +242,11 @@ export const createWalkInAppointmentAction = async (formData: FormData) => {
   })
 
   if (!availability) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=invalid`)
+    redirect(`/painel/agenda/balcao?error=invalid`)
   }
 
   if (!availability.slots.includes(time)) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=slot`)
+    redirect(`/painel/agenda/balcao?error=slot`)
   }
 
   const items = availability.items
@@ -304,15 +304,15 @@ export const createWalkInAppointmentAction = async (formData: FormData) => {
     console.error(error)
 
     if (isConflictError(error)) {
-      redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=conflict`)
+      redirect(`/painel/agenda/balcao?error=conflict`)
     }
 
-    redirect(`/painel/${membership.organizationSlug}/agenda/balcao?error=unknown`)
+    redirect(`/painel/agenda/balcao?error=unknown`)
   }
 
-  revalidatePath(`/painel/${membership.organizationSlug}/agenda`)
-  revalidatePath(`/painel/${membership.organizationSlug}/dashboard`)
-  redirect(`/painel/${membership.organizationSlug}/agenda?date=${date}`)
+  revalidatePath(`/painel/agenda`)
+  revalidatePath(`/painel`)
+  redirect(`/painel/agenda?date=${date}`)
 }
 
 export const addServicesToAppointmentAction = async (formData: FormData) => {
@@ -329,7 +329,7 @@ export const addServicesToAppointmentAction = async (formData: FormData) => {
   })
 
   if (!parsed.success) {
-    redirect(`/painel/${membership.organizationSlug}/agenda?error=invalid`)
+    redirect(`/painel/agenda?error=invalid`)
   }
 
   const { appointmentId, serviceIds } = parsed.data
@@ -346,15 +346,15 @@ export const addServicesToAppointmentAction = async (formData: FormData) => {
     .limit(1)
 
   if (!appointment) {
-    redirect(`/painel/${membership.organizationSlug}/agenda?error=not-found`)
+    redirect(`/painel/agenda?error=not-found`)
   }
 
   if (!isToday(appointment.startsAt)) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=today`)
+    redirect(`/painel/agenda/${appointmentId}?error=today`)
   }
 
   if (!activeAppointmentStatuses.includes(appointment.status)) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=status`)
+    redirect(`/painel/agenda/${appointmentId}?error=status`)
   }
 
   const existingItems = await db
@@ -371,7 +371,7 @@ export const addServicesToAppointmentAction = async (formData: FormData) => {
   )
 
   if (newServiceIds.length === 0) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=duplicate`)
+    redirect(`/painel/agenda/${appointmentId}?error=duplicate`)
   }
 
   const newItems = await getAppointmentServiceItems({
@@ -384,7 +384,7 @@ export const addServicesToAppointmentAction = async (formData: FormData) => {
   })
 
   if (!newItems) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=invalid`)
+    redirect(`/painel/agenda/${appointmentId}?error=invalid`)
   }
 
   const combinedServiceIds = [
@@ -406,11 +406,11 @@ export const addServicesToAppointmentAction = async (formData: FormData) => {
   })
 
   if (!availability) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=invalid`)
+    redirect(`/painel/agenda/${appointmentId}?error=invalid`)
   }
 
   if (!availability.slots.includes(format(appointment.startsAt, "HH:mm"))) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=slot`)
+    redirect(`/painel/agenda/${appointmentId}?error=slot`)
   }
 
   const addedTotal = newItems.reduce((sum, item) => sum + Number(item.price), 0)
@@ -449,16 +449,16 @@ export const addServicesToAppointmentAction = async (formData: FormData) => {
     console.error(error)
 
     if (isConflictError(error)) {
-      redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=conflict`)
+      redirect(`/painel/agenda/${appointmentId}?error=conflict`)
     }
 
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=unknown`)
+    redirect(`/painel/agenda/${appointmentId}?error=unknown`)
   }
 
-  revalidatePath(`/painel/${membership.organizationSlug}/agenda`)
-  revalidatePath(`/painel/${membership.organizationSlug}/agenda/${appointmentId}`)
-  revalidatePath(`/painel/${membership.organizationSlug}/dashboard`)
-  redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}`)
+  revalidatePath(`/painel/agenda`)
+  revalidatePath(`/painel/agenda/${appointmentId}`)
+  revalidatePath(`/painel`)
+  redirect(`/painel/agenda/${appointmentId}`)
 }
 
 export const updateAppointmentStatusAction = async (formData: FormData) => {
@@ -476,7 +476,7 @@ export const updateAppointmentStatusAction = async (formData: FormData) => {
   })
 
   if (!parsed.success) {
-    redirect(`/painel/${membership.organizationSlug}/agenda?error=invalid`)
+    redirect(`/painel/agenda?error=invalid`)
   }
 
   const { appointmentId, status, reason } = parsed.data
@@ -493,13 +493,13 @@ export const updateAppointmentStatusAction = async (formData: FormData) => {
     .limit(1)
 
   if (!appointment) {
-    redirect(`/painel/${membership.organizationSlug}/agenda?error=not-found`)
+    redirect(`/painel/agenda?error=not-found`)
   }
 
   const transitions = allowedTransitions[appointment.status] ?? []
 
   if (!transitions.includes(status)) {
-    redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}?error=status`)
+    redirect(`/painel/agenda/${appointmentId}?error=status`)
   }
 
   await db.transaction(async (tx) => {
@@ -577,9 +577,9 @@ export const updateAppointmentStatusAction = async (formData: FormData) => {
     }
   })
 
-  revalidatePath(`/painel/${membership.organizationSlug}/agenda`)
-  revalidatePath(`/painel/${membership.organizationSlug}/agenda/${appointmentId}`)
-  revalidatePath(`/painel/${membership.organizationSlug}/clientes`)
-  revalidatePath(`/painel/${membership.organizationSlug}/dashboard`)
-  redirect(`/painel/${membership.organizationSlug}/agenda/${appointmentId}`)
+  revalidatePath(`/painel/agenda`)
+  revalidatePath(`/painel/agenda/${appointmentId}`)
+  revalidatePath(`/painel/clientes`)
+  revalidatePath(`/painel`)
+  redirect(`/painel/agenda/${appointmentId}`)
 }

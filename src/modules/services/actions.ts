@@ -41,7 +41,7 @@ export const saveService = async (formData: FormData) => {
   const parsed = parseFormData(formData)
 
   if (!parsed.success) {
-    redirect(`/painel/${membership.organizationSlug}/servicos?error=invalid`)
+    redirect(`/painel/servicos?error=invalid`)
   }
 
   const {
@@ -109,9 +109,9 @@ export const saveService = async (formData: FormData) => {
     }
   }
 
-  revalidatePath(`/painel/${membership.organizationSlug}/servicos`)
-  revalidatePath(`/b/${membership.organizationSlug}`)
-  redirect(`/painel/${membership.organizationSlug}/servicos`)
+  revalidatePath(`/painel/servicos`)
+  revalidatePath(`/`)
+  redirect(`/painel/servicos`)
 }
 
 export const deleteService = async (formData: FormData) => {
@@ -125,7 +125,7 @@ export const deleteService = async (formData: FormData) => {
   const id = formData.get("id")
 
   if (typeof id !== "string" || id.length === 0) {
-    redirect(`/painel/${membership.organizationSlug}/servicos?error=invalid`)
+    redirect(`/painel/servicos?error=invalid`)
   }
 
   await db
@@ -142,7 +142,7 @@ export const deleteService = async (formData: FormData) => {
       ),
     )
 
-  revalidatePath(`/painel/${membership.organizationSlug}/servicos`)
-  revalidatePath(`/b/${membership.organizationSlug}`)
-  redirect(`/painel/${membership.organizationSlug}/servicos`)
+  revalidatePath(`/painel/servicos`)
+  revalidatePath(`/`)
+  redirect(`/painel/servicos`)
 }
