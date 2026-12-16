@@ -5,8 +5,18 @@ import { ptBR } from "date-fns/locale"
 import { CheckCircle2Icon, Loader2Icon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import { toast } from "sonner"
 import { Button } from "@/src/app/_components/ui/button"
 import { Card, CardContent } from "@/src/app/_components/ui/card"
+import { Input } from "@/src/app/_components/ui/input"
+import { Label } from "@/src/app/_components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/app/_components/ui/select"
 import {
   createPublicBookingAction,
   getPublicAvailableSlotsAction,
@@ -45,8 +55,6 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 })
 
-const inputClassName =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 const PublicBookingFlow = ({
   organizationSlug,
@@ -207,7 +215,9 @@ const PublicBookingFlow = ({
     setIsSubmitting(false)
 
     if ("error" in result) {
-      setError(result.error ?? "Não foi possível criar o agendamento.")
+      const message = result.error ?? "Não foi possível criar o agendamento."
+      setError(message)
+      toast.error(message)
       return
     }
 
@@ -217,6 +227,7 @@ const PublicBookingFlow = ({
       total: result.total,
       professionalName: result.professionalName,
     })
+    toast.success("Agendamento solicitado com sucesso!")
   }
 
   if (success) {
@@ -328,44 +339,43 @@ const PublicBookingFlow = ({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label
-            htmlFor="public-professional"
-            className="text-sm font-semibold"
-          >
+          <Label htmlFor="public-professional" className="text-sm font-semibold">
             2. Profissional
-          </label>
-          <select
-            id="public-professional"
+          </Label>
+          <Select
             value={professionalId}
-            onChange={(event) => setProfessionalId(event.target.value)}
-            className={inputClassName}
+            onValueChange={setProfessionalId}
             disabled={serviceIds.length === 0}
-            required
           >
-            <option value="">
-              {serviceIds.length === 0
-                ? "Escolha os serviços primeiro"
-                : "Selecione o profissional"}
-            </option>
-            {eligibleProfessionals.map((professional) => (
-              <option key={professional.id} value={professional.id}>
-                {professional.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="public-professional">
+              <SelectValue
+                placeholder={
+                  serviceIds.length === 0
+                    ? "Escolha os serviços primeiro"
+                    : "Selecione o profissional"
+                }
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {eligibleProfessionals.map((professional) => (
+                <SelectItem key={professional.id} value={professional.id}>
+                  {professional.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="public-date" className="text-sm font-semibold">
+          <Label htmlFor="public-date" className="text-sm font-semibold">
             3. Data
-          </label>
-          <input
+          </Label>
+          <Input
             id="public-date"
             type="date"
             value={date}
             min={format(new Date(), "yyyy-MM-dd")}
             onChange={(event) => setDate(event.target.value)}
-            className={inputClassName}
             required
           />
         </div>
@@ -422,16 +432,13 @@ const PublicBookingFlow = ({
         <h3 className="text-sm font-semibold">5. Seus dados</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <label htmlFor="public-client-name" className="text-sm font-medium">
-              Seu nome
-            </label>
-            <input
+            <Label htmlFor="public-client-name">Seu nome</Label>
+            <Input
               id="public-client-name"
               autoComplete="name"
               placeholder="Seu nome"
               value={clientNameValue}
               onChange={(event) => setClientNameValue(event.target.value)}
-              className={inputClassName}
               maxLength={120}
               readOnly={isAuthenticated}
               required
@@ -439,20 +446,14 @@ const PublicBookingFlow = ({
           </div>
 
           <div className="space-y-2">
-            <label
-              htmlFor="public-client-phone"
-              className="text-sm font-medium"
-            >
-              WhatsApp
-            </label>
-            <input
+            <Label htmlFor="public-client-phone">WhatsApp</Label>
+            <Input
               id="public-client-phone"
               type="tel"
               autoComplete="tel"
               placeholder="(11) 99999-9999"
               value={clientPhoneValue}
               onChange={(event) => setClientPhoneValue(event.target.value)}
-              className={inputClassName}
               maxLength={30}
               readOnly={isAuthenticated}
               required

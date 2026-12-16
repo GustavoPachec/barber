@@ -1,12 +1,13 @@
 import type { clients } from "@/src/lib/db/schema"
+import { Button } from "@/src/app/_components/ui/button"
+import { Input } from "@/src/app/_components/ui/input"
+import { Label } from "@/src/app/_components/ui/label"
+import { Textarea } from "@/src/app/_components/ui/textarea"
 import { saveClient } from "@/src/modules/clients/actions"
 
 interface ClientFormProps {
   client?: typeof clients.$inferSelect
 }
-
-const inputClassName =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 const toDateInput = (date: Date | null) =>
   date ? date.toISOString().slice(0, 10) : ""
@@ -18,83 +19,65 @@ const ClientForm = ({ client }: ClientFormProps) => {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
-          <label htmlFor="name" className="text-sm font-medium">
-            Nome
-          </label>
-          <input
+          <Label htmlFor="name">Nome</Label>
+          <Input
             id="name"
             name="name"
             defaultValue={client?.name ?? ""}
             placeholder="Nome do cliente"
-            className={inputClassName}
             required
             maxLength={120}
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="phone" className="text-sm font-medium">
-            Telefone
-          </label>
-          <input
+          <Label htmlFor="phone">Telefone</Label>
+          <Input
             id="phone"
             name="phone"
             defaultValue={client?.phoneE164 ?? ""}
             placeholder="5511999999999"
-            className={inputClassName}
             required
             maxLength={30}
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="email" className="text-sm font-medium">
-            E-mail
-          </label>
-          <input
+          <Label htmlFor="email">E-mail</Label>
+          <Input
             id="email"
             name="email"
             type="email"
             defaultValue={client?.email ?? ""}
             placeholder="cliente@email.com"
-            className={inputClassName}
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="birthDate" className="text-sm font-medium">
-            Aniversário
-          </label>
-          <input
+          <Label htmlFor="birthDate">Aniversário</Label>
+          <Input
             id="birthDate"
             name="birthDate"
             type="date"
             defaultValue={toDateInput(client?.birthDate ?? null)}
-            className={inputClassName}
           />
         </div>
 
         <div className="space-y-2 sm:col-span-2">
-          <label htmlFor="notes" className="text-sm font-medium">
-            Observações
-          </label>
-          <textarea
+          <Label htmlFor="notes">Observações</Label>
+          <Textarea
             id="notes"
             name="notes"
             defaultValue={client?.notes ?? ""}
             placeholder="Preferências e observações"
-            className="flex min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             maxLength={1000}
           />
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-      >
-        {client ? "Salvar alterações" : "Criar cliente"}
-      </button>
+      <Button type="submit">
+        {client ? "Salvar alterações" : "Cadastrar cliente"}
+      </Button>
     </form>
   )
 }

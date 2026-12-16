@@ -10,6 +10,7 @@ import {
 } from "@/src/app/_components/ui/card"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
+import { Textarea } from "@/src/app/_components/ui/textarea"
 import { ThemePicker } from "@/src/components/organizations/theme-picker"
 import { listUserMemberships, requireSession } from "@/src/lib/auth/session"
 import { createOrganization } from "@/src/modules/organizations/actions"
@@ -134,13 +135,12 @@ const OnboardingPage = async (props: OnboardingPageProps) => {
 
           <div className="space-y-2">
             <Label htmlFor="description">Descrição (opcional)</Label>
-            <textarea
+            <Textarea
               id="description"
               name="description"
               rows={3}
               maxLength={600}
               placeholder="Fale um pouco sobre a barbearia."
-              className="flex w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-sm ring-offset-background transition-colors placeholder:text-muted-foreground hover:border-primary/30 focus-visible:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-0"
             />
           </div>
 

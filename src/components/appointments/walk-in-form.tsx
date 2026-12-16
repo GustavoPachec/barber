@@ -3,6 +3,16 @@
 import { Loader2 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/src/app/_components/ui/button"
+import { Input } from "@/src/app/_components/ui/input"
+import { Label } from "@/src/app/_components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/app/_components/ui/select"
+import { Textarea } from "@/src/app/_components/ui/textarea"
 import {
   createWalkInAppointmentAction,
   getAvailableSlotsForOrgAction,
@@ -21,8 +31,6 @@ interface WalkInFormProps {
   initialError?: string
 }
 
-const inputClassName =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 const errorMessages: Record<string, string> = {
   invalid: "Preencha todos os campos corretamente.",
@@ -267,18 +275,16 @@ const WalkInForm = ({
         ) : slots.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {slots.map((slot) => (
-              <button
+              <Button
                 key={slot}
                 type="button"
+                size="sm"
+                variant={time === slot ? "default" : "outline"}
+                className="rounded-full"
                 onClick={() => setTime(slot)}
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                  time === slot
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background hover:bg-muted"
-                }`}
               >
                 {slot}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (

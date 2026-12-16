@@ -10,6 +10,7 @@ import {
 } from "@/src/app/_components/ui/card"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
+import { Textarea } from "@/src/app/_components/ui/textarea"
 import { ThemePicker } from "@/src/components/organizations/theme-picker"
 import {
   hasPermission,
@@ -18,6 +19,7 @@ import {
 import { findThemeKey } from "@/src/lib/theme"
 import { getOrganizationBySlug } from "@/src/modules/organizations/queries"
 import { updateOrganizationSettings } from "@/src/modules/organizations/actions"
+import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
 
 interface SettingsPageProps {
   params: Promise<{ slug: string }>
@@ -53,6 +55,10 @@ const SettingsPage = async (props: SettingsPageProps) => {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
+      <SearchParamsToast
+        successMessage="Configurações atualizadas."
+        errorMessages={errorMessages}
+      />
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Configurações</h1>
         <p className="text-sm text-muted-foreground">
@@ -159,13 +165,12 @@ const SettingsPage = async (props: SettingsPageProps) => {
 
               <div className="space-y-2">
                 <Label htmlFor="settings-description">Descrição</Label>
-                <textarea
+                <Textarea
                   id="settings-description"
                   name="description"
                   rows={3}
                   maxLength={600}
                   defaultValue={organization.description ?? ""}
-                  className="flex w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-sm ring-offset-background transition-colors placeholder:text-muted-foreground hover:border-primary/30 focus-visible:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-0"
                 />
               </div>
 
@@ -179,17 +184,7 @@ const SettingsPage = async (props: SettingsPageProps) => {
                 <ThemePicker selected={findThemeKey(organization)} />
               </div>
 
-              {errorMessage && (
-                <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {errorMessage}
-                </p>
-              )}
 
-              {searchParams.success && (
-                <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">
-                  Configurações atualizadas.
-                </p>
-              )}
 
               <Button type="submit" className="w-full sm:w-auto">
                 Salvar alterações

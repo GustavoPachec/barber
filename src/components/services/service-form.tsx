@@ -1,5 +1,8 @@
-import { saveService } from "@/src/modules/services/actions"
+import { Button } from "@/src/app/_components/ui/button"
+import { Input } from "@/src/app/_components/ui/input"
+import { Label } from "@/src/app/_components/ui/label"
 import type { services } from "@/src/lib/db/schema"
+import { saveService } from "@/src/modules/services/actions"
 
 interface ServiceFormProps {
   service?: typeof services.$inferSelect
@@ -12,69 +15,55 @@ const ServiceForm = ({ service }: ServiceFormProps) => {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
-          <label htmlFor="name" className="text-sm font-medium">
-            Nome
-          </label>
-          <input
+          <Label htmlFor="name">Nome</Label>
+          <Input
             id="name"
             name="name"
             defaultValue={service?.name ?? ""}
             placeholder="Corte masculino"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             required
             maxLength={120}
           />
         </div>
 
         <div className="space-y-2 sm:col-span-2">
-          <label htmlFor="description" className="text-sm font-medium">
-            Descrição
-          </label>
-          <input
+          <Label htmlFor="description">Descrição</Label>
+          <Input
             id="description"
             name="description"
             defaultValue={service?.description ?? ""}
             placeholder="Detalhes do serviço"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             maxLength={500}
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="category" className="text-sm font-medium">
-            Categoria
-          </label>
-          <input
+          <Label htmlFor="category">Categoria</Label>
+          <Input
             id="category"
             name="category"
             defaultValue={service?.category ?? ""}
             placeholder="Cabelo"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             maxLength={80}
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="price" className="text-sm font-medium">
-            Preço (R$)
-          </label>
-          <input
+          <Label htmlFor="price">Preço (R$)</Label>
+          <Input
             id="price"
             name="price"
             type="number"
             min="0"
             step="0.01"
             defaultValue={service?.price ?? "0.00"}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             required
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="durationMinutes" className="text-sm font-medium">
-            Duração (min)
-          </label>
-          <input
+          <Label htmlFor="durationMinutes">Duração (min)</Label>
+          <Input
             id="durationMinutes"
             name="durationMinutes"
             type="number"
@@ -82,21 +71,18 @@ const ServiceForm = ({ service }: ServiceFormProps) => {
             max="600"
             step="5"
             defaultValue={service?.durationMinutes ?? 30}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             required
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="imageUrl" className="text-sm font-medium">
-            Imagem (URL)
-          </label>
-          <input
+          <Label htmlFor="imageUrl">Imagem (URL)</Label>
+          <Input
             id="imageUrl"
             name="imageUrl"
+            type="url"
             defaultValue={service?.imageUrl ?? ""}
             placeholder="https://..."
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           />
         </div>
       </div>
@@ -106,17 +92,14 @@ const ServiceForm = ({ service }: ServiceFormProps) => {
           type="checkbox"
           name="isActive"
           defaultChecked={service?.isActive ?? true}
-          className="h-4 w-4 rounded border-input"
+          className="h-4 w-4 rounded border-input accent-primary"
         />
         Serviço ativo
       </label>
 
-      <button
-        type="submit"
-        className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-      >
+      <Button type="submit">
         {service ? "Salvar alterações" : "Criar serviço"}
-      </button>
+      </Button>
     </form>
   )
 }
