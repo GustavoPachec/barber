@@ -22,6 +22,13 @@ export const organizations = pgTable(
     address: text("address"),
     description: text("description"),
     logoUrl: text("logo_url"),
+    primaryColor: text("primary_color")
+      .notNull()
+      .default("263 90% 66%"),
+    secondaryColor: text("secondary_color")
+      .notNull()
+      .default("224 12% 15%"),
+    accentColor: text("accent_color").notNull().default("224 12% 18%"),
     timezone: text("timezone").notNull().default("America/Sao_Paulo"),
     currency: text("currency").notNull().default("BRL"),
     createdAt: timestamp("created_at", { withTimezone: true })

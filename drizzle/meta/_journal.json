@@ -22,6 +22,13 @@
       "when": 1796260116518,
       "tag": "0002_light_yellow_claw",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797211382955,
+      "tag": "0003_famous_pixie",
+      "breakpoints": true
     }
   ]
 }
