@@ -1,6 +1,7 @@
 import { Button } from "@/src/app/_components/ui/button"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
+import { Checkbox } from "@/src/app/_components/ui/checkbox"
 import type { workingHours } from "@/src/lib/db/schema"
 import { updateWorkingHours } from "@/src/modules/professionals/actions"
 
@@ -37,11 +38,9 @@ const WorkingHoursForm = ({ professionalId, hours }: WorkingHoursFormProps) => {
               className="grid gap-3 rounded-lg border border-border/60 p-3 sm:grid-cols-[120px_1fr]"
             >
               <Label className="flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
+                <Checkbox
                   name={`weekday-${index}-active`}
                   defaultChecked={current?.isActive ?? false}
-                  className="h-4 w-4 rounded border-input accent-primary"
                 />
                 {weekday}
               </Label>

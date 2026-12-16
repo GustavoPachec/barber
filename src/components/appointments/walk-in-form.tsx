@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/src/app/_components/ui/select"
 import { Textarea } from "@/src/app/_components/ui/textarea"
+import { Checkbox } from "@/src/app/_components/ui/checkbox"
 import {
   createWalkInAppointmentAction,
   getAvailableSlotsForOrgAction,
@@ -217,13 +218,11 @@ const WalkInForm = ({
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     name="serviceIds"
                     value={service.id}
                     checked={isSelected}
                     onChange={() => toggleService(service.id)}
-                    className="h-4 w-4 rounded border-input"
                   />
                   <span>
                     <span className="block font-medium">{service.name}</span>

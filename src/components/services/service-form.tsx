@@ -1,6 +1,7 @@
 import { Button } from "@/src/app/_components/ui/button"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
+import { Checkbox } from "@/src/app/_components/ui/checkbox"
 import type { services } from "@/src/lib/db/schema"
 import { saveService } from "@/src/modules/services/actions"
 
@@ -88,11 +89,9 @@ const ServiceForm = ({ service }: ServiceFormProps) => {
       </div>
 
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           name="isActive"
           defaultChecked={service?.isActive ?? true}
-          className="h-4 w-4 rounded border-input accent-primary"
         />
         Serviço ativo
       </label>

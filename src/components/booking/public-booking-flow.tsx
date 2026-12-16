@@ -10,6 +10,7 @@ import { Button } from "@/src/app/_components/ui/button"
 import { Card, CardContent } from "@/src/app/_components/ui/card"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
+import { Checkbox } from "@/src/app/_components/ui/checkbox"
 import {
   Select,
   SelectContent,
@@ -315,11 +316,10 @@ const PublicBookingFlow = ({
                 }`}
               >
                 <span className="flex items-start gap-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={isSelected}
                     onChange={() => toggleService(service.id)}
-                    className="mt-1 h-4 w-4 rounded border-input accent-primary"
+                    className="mt-1"
                   />
                   <span>
                     <span className="block font-medium">{service.name}</span>
@@ -391,18 +391,16 @@ const PublicBookingFlow = ({
         ) : slots.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {slots.map((slot) => (
-              <button
+              <Button
                 key={slot}
                 type="button"
+                size="sm"
+                variant={time === slot ? "default" : "outline"}
+                className="rounded-full"
                 onClick={() => setTime(slot)}
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                  time === slot
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background hover:bg-muted"
-                }`}
               >
                 {slot}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (

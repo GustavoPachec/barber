@@ -4,6 +4,7 @@ import { PhoneIcon, PlusIcon, SearchIcon, UsersIcon } from "lucide-react"
 import Link from "next/link"
 import { Badge } from "@/src/app/_components/ui/badge"
 import { Button } from "@/src/app/_components/ui/button"
+import { Input } from "@/src/app/_components/ui/input"
 import {
   Card,
   CardContent,
@@ -75,11 +76,11 @@ const ClientsPage = async (props: ClientsPageProps) => {
       <form className="flex gap-2">
         <div className="relative flex-1">
           <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <Input
             name="search"
             defaultValue={searchParams.search ?? ""}
             placeholder="Buscar por nome, telefone ou e-mail"
-            className="flex h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="pl-9"
           />
         </div>
         <Button type="submit">Buscar</Button>

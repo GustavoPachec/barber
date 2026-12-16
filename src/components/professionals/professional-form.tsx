@@ -3,6 +3,7 @@ import { Button } from "@/src/app/_components/ui/button"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
 import { Textarea } from "@/src/app/_components/ui/textarea"
+import { Checkbox } from "@/src/app/_components/ui/checkbox"
 import { saveProfessional } from "@/src/modules/professionals/actions"
 
 interface ProfessionalFormProps {
@@ -73,11 +74,9 @@ const ProfessionalForm = ({ professional }: ProfessionalFormProps) => {
       </div>
 
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           name="isActive"
           defaultChecked={professional?.isActive ?? true}
-          className="h-4 w-4 rounded border-input accent-primary"
         />
         Profissional ativo
       </label>

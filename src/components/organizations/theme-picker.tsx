@@ -1,4 +1,5 @@
 import { getThemePreset, THEME_PRESETS } from "@/src/lib/theme"
+import { RadioGroupItem } from "@/src/app/_components/ui/radio-group"
 
 interface ThemePickerProps {
   selected?: string | null
@@ -12,8 +13,7 @@ export const ThemePicker = ({ selected, name = "theme" }: ThemePickerProps) => {
     <div className="grid gap-3 sm:grid-cols-3">
       {THEME_PRESETS.map((preset) => (
         <label key={preset.key} className="cursor-pointer">
-          <input
-            type="radio"
+          <RadioGroupItem
             name={name}
             value={preset.key}
             defaultChecked={preset.key === activeKey}

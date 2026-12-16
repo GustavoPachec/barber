@@ -23,6 +23,7 @@ import {
 import { getAppointment } from "@/src/modules/appointments/queries"
 import { listServices } from "@/src/modules/services/queries"
 import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
+import { Checkbox } from "@/src/app/_components/ui/checkbox"
 
 interface AppointmentDetailPageProps {
   params: Promise<{
@@ -268,12 +269,7 @@ const AppointmentDetailPage = async (props: AppointmentDetailPageProps) => {
                     className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border/60 p-3 text-sm hover:bg-muted"
                   >
                     <span className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        name="serviceIds"
-                        value={service.id}
-                        className="h-4 w-4 rounded border-input"
-                      />
+                      <Checkbox name="serviceIds" value={service.id} />
                       <span>
                         <span className="block font-medium">
                           {service.name}
