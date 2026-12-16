@@ -17,6 +17,7 @@ import {
   requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { deleteClient } from "@/src/modules/clients/actions"
+import ConfirmActionDialog from "@/src/components/ui/confirm-action-dialog"
 import { getClient, getClientAppointments } from "@/src/modules/clients/queries"
 
 interface ClientDetailPageProps {
@@ -146,12 +147,18 @@ const ClientDetailPage = async (props: ClientDetailPageProps) => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={deleteClient}>
-            <input type="hidden" name="id" value={client.id} />
-            <Button type="submit" variant="destructive">
-              Excluir cliente
-            </Button>
-          </form>
+          <ConfirmActionDialog
+            trigger={
+              <Button type="button" variant="destructive">
+                Excluir cliente
+              </Button>
+            }
+            title="Excluir cliente"
+            description={`Tem certeza que deseja excluir "${client.name}"? O cliente sai da listagem, mas o histórico é preservado.`}
+            confirmLabel="Excluir cliente"
+            formAction={deleteClient}
+            fields={{ id: client.id }}
+          />
         </CardContent>
       </Card>
     </div>

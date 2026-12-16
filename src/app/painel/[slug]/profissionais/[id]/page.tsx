@@ -15,6 +15,7 @@ import {
   requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { deleteProfessional } from "@/src/modules/professionals/actions"
+import ConfirmActionDialog from "@/src/components/ui/confirm-action-dialog"
 import {
   getProfessional,
   getWorkingHours,
@@ -113,12 +114,18 @@ const EditProfessionalPage = async (props: EditProfessionalPageProps) => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={deleteProfessional}>
-            <input type="hidden" name="id" value={professional.id} />
-            <Button type="submit" variant="destructive">
-              Desativar profissional
-            </Button>
-          </form>
+          <ConfirmActionDialog
+            trigger={
+              <Button type="button" variant="destructive">
+                Desativar profissional
+              </Button>
+            }
+            title="Desativar profissional"
+            description={`Tem certeza que deseja desativar "${professional.name}"? Ele será removido da listagem e da agenda pública.`}
+            confirmLabel="Desativar profissional"
+            formAction={deleteProfessional}
+            fields={{ id: professional.id }}
+          />
         </CardContent>
       </Card>
     </div>

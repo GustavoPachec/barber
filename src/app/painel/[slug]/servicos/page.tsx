@@ -16,6 +16,7 @@ import {
 import { listServices } from "@/src/modules/services/queries"
 import { deleteService } from "@/src/modules/services/actions"
 import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
+import ConfirmActionDialog from "@/src/components/ui/confirm-action-dialog"
 
 interface ServicesPageProps {
   params: Promise<{ slug: string }>
@@ -125,17 +126,18 @@ const ServicesPage = async (props: ServicesPageProps) => {
                   )}
 
                   {canWrite && (
-                    <form action={deleteService} className="flex-1">
-                      <input type="hidden" name="id" value={service.id} />
-                      <Button
-                        type="submit"
-                        variant="destructive"
-                        size="sm"
-                        className="w-full"
-                      >
-                        Excluir
-                      </Button>
-                    </form>
+                    <ConfirmActionDialog
+                      trigger={
+                        <Button type="button" variant="destructive" size="sm" className="flex-1">
+                          Excluir
+                        </Button>
+                      }
+                      title="Excluir serviço"
+                      description={`Tem certeza que deseja excluir "${service.name}"? O serviço será desativado.`}
+                      confirmLabel="Excluir serviço"
+                      formAction={deleteService}
+                      fields={{ id: service.id }}
+                    />
                   )}
                 </div>
               </CardContent>

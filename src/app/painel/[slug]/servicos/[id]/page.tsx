@@ -14,6 +14,7 @@ import {
   requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { deleteService } from "@/src/modules/services/actions"
+import ConfirmActionDialog from "@/src/components/ui/confirm-action-dialog"
 import { getService } from "@/src/modules/services/queries"
 
 interface EditServicePageProps {
@@ -76,12 +77,18 @@ const EditServicePage = async (props: EditServicePageProps) => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={deleteService}>
-            <input type="hidden" name="id" value={service.id} />
-            <Button type="submit" variant="destructive">
-              Excluir serviço
-            </Button>
-          </form>
+          <ConfirmActionDialog
+            trigger={
+              <Button type="button" variant="destructive">
+                Excluir serviço
+              </Button>
+            }
+            title="Excluir serviço"
+            description={`Tem certeza que deseja excluir "${service.name}"? Essa ação remove o serviço da listagem.`}
+            confirmLabel="Excluir serviço"
+            formAction={deleteService}
+            fields={{ id: service.id }}
+          />
         </CardContent>
       </Card>
     </div>
