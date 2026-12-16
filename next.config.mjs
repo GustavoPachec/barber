@@ -8,6 +8,14 @@ const nextConfig = {
       {
         hostname: "utfs.io",
       },
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
+      },
     ],
   },
   async redirects() {
@@ -24,7 +32,7 @@ const nextConfig = {
       },
       {
         source: "/agendar/:slug",
-        destination: "/b/:slug",
+        destination: "/barbearia/:slug",
         permanent: false,
       },
     ]

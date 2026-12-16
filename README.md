@@ -1,21 +1,28 @@
 # FSW Barber
 
-Aplicação single-tenant para uma barbearia específica: agenda, clientes, profissionais, serviços e agendamento público.
+Aplicação multi-tenant para barbearias: cada dono cadastra sua barbearia (com slug, identidade visual e dados de contato), gerencia a operação e recebe uma página pública de agendamento.
 
 O projeto usa Next.js 14 (App Router), TypeScript, PostgreSQL/Neon, Drizzle ORM, Better Auth, Tailwind CSS e shadcn/ui.
 
 ## Status
 
-Aplicação operando em modo single-tenant (uma única barbearia). O modelo de dados mantém a tabela de organização, mas a interface e as rotas não expõem mais o slug/multi-tenancy.
+Fluxo principal: o dono cria a conta, cadastra a barbearia e passa a gerenciar o painel. Cada barbearia tem página pública própria em `/barbearia/[slug]`.
 
 Ver checklists em `docs/phase-0-checklist.md`, `docs/phase-1-checklist.md` e `docs/phase-2-checklist.md`.
 
 ## Funcionalidades
 
+### Onboarding do dono
+
+- Cadastro de conta em `/cadastro` e login em `/entrar`.
+- Após o primeiro acesso, cadastro da barbearia em `/criar-barbearia` com nome, slug, foto/logo, telefone, e-mail, endereço e escolha de um dos 3 temas.
+- Em `/painel/[slug]/configuracoes`, o dono pode editar os dados e trocar o tema.
+- O dono vira `OWNER` da organização e acessa o painel pelo slug.
+- Pode ter acesso a mais de uma barbearia (seleção em `/painel`).
+
 ### Administrador e equipe
 
-- Conta de administrador criada pelo seed e login por e-mail/senha.
-- Painel único em `/painel`.
+- Login por e-mail/senha e painel por barbearia em `/painel/[slug]`.
 - Controle de acesso por papéis: `OWNER`, `ADMIN` e `BARBER`.
 - Dashboard com indicadores operacionais e link público de agendamento para compartilhar.
 - CRUD de serviços, profissionais e clientes.
@@ -29,48 +36,53 @@ Ver checklists em `docs/phase-0-checklist.md`, `docs/phase-1-checklist.md` e `do
 
 ### Cliente da barbearia
 
-- Página pública única em `/` com apresentação da barbearia, serviços, profissionais e fluxo de agendamento.
+- Página pública por barbearia em `/barbearia/[slug]`, com apresentação, serviços, profissionais e agendamento.
 - Agendamento online sem cadastro: o cliente informa apenas nome e WhatsApp.
 - Cliente já existente por telefone é reaproveitado automaticamente.
-- Login opcional do cliente por e-mail ou número de telefone (com senha) e Google.
-- Área do cliente com histórico em `/agendamentos`.
+- Login opcional do cliente por e-mail ou telefone (com senha) e Google.
+- Área do cliente com histórico em `/barbearia/[slug]/agendamentos`.
 - Cliente que optar por criar conta é vinculado ao cadastro feito pelo telefone.
 
 ### Escopo atual
 
 A aplicação está focada no fluxo de barbearia: perfil de proprietário/admin, gestão de serviços, profissionais e clientes, e agendamento online pelo cliente. Os módulos de financeiro, estoque, vendas, relatórios, conversas e assistente foram removidos da navegação e das rotas para simplificar e manter a aplicação funcional.
 
-> As tabelas correspondentes permanecem no schema do banco (sem novas migrations), mas não são mais usadas pela interface. Podem ser reintroduzidas futuramente.
+> As tabelas correspondentes permanecem no schema do banco, mas não são usadas pela interface. O tema da barbearia usa `primary_color`, `secondary_color` e `accent_color` em `organizations` (migration `0003`) e há 3 presets em `src/lib/theme.ts`.
 
 ## Rotas principais
 
-### Público e cliente
+### Público, dono e cliente
 
-| Rota                   | Descrição                                                                 |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `/`                    | Apresentação da barbearia, serviços, profissionais e agendamento online    |
-| `/entrar`              | Login do cliente (e-mail ou telefone com senha)                            |
-| `/entrar?tipo=admin`   | Login do administrador/dono da barbearia                                   |
-| `/cadastro`            | Cadastro de cliente                                                        |
-| `/agendamentos`        | Histórico de agendamentos do cliente                                        |
+| Rota                                   | Descrição                                                |
+| -------------------------------------- | -------------------------------------------------------- |
+| `/`                                    | Landing com cadastro/login do dono                       |
+| `/cadastro`                            | Cadastro da conta do dono                                |
+| `/entrar`                              | Login do dono/admin                                      |
+| `/criar-barbearia`                     | Cadastro da barbearia (dados, foto, endereço e tema)    |
+| `/barbearia/[slug]`                    | Página pública da barbearia e agendamento                |
+| `/barbearia/[slug]/entrar`             | Login do cliente                                         |
+| `/barbearia/[slug]/cadastro`           | Cadastro do cliente                                      |
+| `/barbearia/[slug]/agendamentos`       | Histórico do cliente                                     |
 
 ### Painel (admin)
 
-| Rota                                | Descrição                    |
-| ----------------------------------- | ---------------------------- |
-| `/painel`                           | Dashboard                    |
-| `/painel/agenda`                    | Agenda diária                |
-| `/painel/agenda/balcao`             | Atendimento de balcão        |
-| `/painel/agenda/[id]`               | Detalhe do agendamento       |
-| `/painel/clientes`                  | Clientes                     |
-| `/painel/clientes/new`              | Novo cliente                 |
-| `/painel/clientes/[id]`             | Detalhe do cliente           |
-| `/painel/profissionais`             | Profissionais                |
-| `/painel/profissionais/new`         | Novo profissional            |
-| `/painel/profissionais/[id]`        | Detalhe do profissional      |
-| `/painel/servicos`                  | Serviços                     |
-| `/painel/servicos/new`              | Novo serviço                 |
-| `/painel/servicos/[id]`             | Detalhe do serviço           |
+| Rota                                         | Descrição                    |
+| -------------------------------------------- | ---------------------------- |
+| `/painel`                                    | Seleção de barbearia         |
+| `/painel/[slug]/dashboard`                   | Dashboard                    |
+| `/painel/[slug]/configuracoes`               | Dados da barbearia e tema    |
+| `/painel/[slug]/agenda`                      | Agenda diária                |
+| `/painel/[slug]/agenda/balcao`               | Atendimento de balcão        |
+| `/painel/[slug]/agenda/[id]`                 | Detalhe do agendamento       |
+| `/painel/[slug]/clientes`                    | Clientes                     |
+| `/painel/[slug]/clientes/new`                | Novo cliente                 |
+| `/painel/[slug]/clientes/[id]`               | Detalhe do cliente           |
+| `/painel/[slug]/profissionais`               | Profissionais                |
+| `/painel/[slug]/profissionais/new`           | Novo profissional            |
+| `/painel/[slug]/profissionais/[id]`          | Detalhe do profissional      |
+| `/painel/[slug]/servicos`                    | Serviços                     |
+| `/painel/[slug]/servicos/new`                | Novo serviço                 |
+| `/painel/[slug]/servicos/[id]`               | Detalhe do serviço           |
 
 ## Stack
 
@@ -114,7 +126,6 @@ DATABASE_URL=postgres://usuario:senha@host/banco
 BETTER_AUTH_SECRET=uma-chave-segura
 BETTER_AUTH_URL=http://localhost:3000
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-DEFAULT_ORGANIZATION_SLUG=alpha
 ```
 
 Gere um segredo com:
@@ -147,13 +158,13 @@ Aplique as migrations:
 npm run db:migrate
 ```
 
-Popule o banco com dados de demonstração:
+Opcionalmente, popule o banco com dados de demonstração:
 
 ```bash
 npm run db:seed
 ```
 
-O seed cria uma barbearia demo:
+O seed cria uma barbearia demo (em produção os donos se cadastram pela interface):
 
 - `alpha` (`Barbearia Alpha`)
 
@@ -212,26 +223,29 @@ npm start
 | `npm run db:studio`       | Abre o Drizzle Studio                            |
 | `npm run db:check`        | Verifica o histórico de migrations               |
 
-## Autenticação e single-tenancy
+## Autenticação e multi-tenancy
 
 - Better Auth fica em `/api/better-auth`.
-- Administradores usam sessão Better Auth + `memberships`.
+- Donos/admins usam sessão Better Auth + `memberships` (filtrados pelo slug do painel).
 - Clientes usam a mesma autenticação, mas são vinculados por `clients.auth_user_id`.
 - O login por telefone usa o plugin `username` do Better Auth.
-- Login unificado em `/entrar`; cliente entra com e-mail ou telefone, admin usa `/entrar?tipo=admin`. O destino é decidido por papel (admin → `/painel`, cliente → `/agendamentos`).
-- O painel em `/painel` usa a barbearia padrão (`DEFAULT_ORGANIZATION_SLUG` ou a primeira organização não removida).
-- A home `/` é a própria página pública de agendamento da barbearia padrão.
+- Dono entra em `/entrar`; cliente entra em `/barbearia/[slug]/entrar` (e-mail ou telefone).
+- A barbearia ativa do painel é mantida no cookie `barber_active_org` via middleware.
+- A landing `/` apresenta o cadastro/login do dono. A página pública de cada barbearia fica em `/barbearia/[slug]`.
+- O tema escolhido (`primary_color`, `secondary_color`, `accent_color`) é aplicado no painel e na página pública.
 
 ## Estrutura do projeto
 
 ```text
 src/
   app/
-    (auth)/                 # login e cadastro de cliente
-    agendamentos/           # área do cliente
-    painel/                 # painel do administrador
+    (auth)/                 # login/cadastro do dono e onboarding
+    barbearia/[slug]/       # página pública e área do cliente
+    painel/[slug]/          # painel do administrador
+    painel/                 # seleção de barbearia
     api/better-auth/        # rotas do Better Auth
   components/
+    auth/
     booking/
     clients/
     dashboard/
@@ -239,9 +253,9 @@ src/
     auth/
     db/
     permissions/
+    theme.ts                # paleta por barbearia
   modules/
     appointments/
-    auth/
     clients/
     organizations/
     professionals/
