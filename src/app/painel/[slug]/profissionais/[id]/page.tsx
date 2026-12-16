@@ -12,16 +12,18 @@ import ProfessionalForm from "@/src/components/professionals/professional-form"
 import WorkingHoursForm from "@/src/components/professionals/working-hours-form"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { deleteProfessional } from "@/src/modules/professionals/actions"
 import {
   getProfessional,
   getWorkingHours,
 } from "@/src/modules/professionals/queries"
+import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
 
 interface EditProfessionalPageProps {
   params: Promise<{
+    slug: string
     id: string
   }>
   searchParams: Promise<{
@@ -32,7 +34,7 @@ interface EditProfessionalPageProps {
 const EditProfessionalPage = async (props: EditProfessionalPageProps) => {
   const searchParams = await props.searchParams
   const params = await props.params
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canWrite = await hasPermission(
     session.user.id,
     membership.organizationId,
@@ -73,11 +75,9 @@ const EditProfessionalPage = async (props: EditProfessionalPageProps) => {
         </Button>
       </div>
 
-      {searchParams.error === "hours" && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          Horário inválido. O início deve ser antes do fim.
-        </p>
-      )}
+      <SearchParamsToast
+        errorMessages={{ hours: "Horário inválido. O início deve ser antes do fim." }}
+      />
 
       <Card className="border-border/60">
         <CardHeader>

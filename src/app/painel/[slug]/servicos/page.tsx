@@ -11,12 +11,14 @@ import {
 } from "@/src/app/_components/ui/card"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { listServices } from "@/src/modules/services/queries"
 import { deleteService } from "@/src/modules/services/actions"
+import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
 
 interface ServicesPageProps {
+  params: Promise<{ slug: string }>
   searchParams: Promise<{
     error?: string
   }>
@@ -28,8 +30,9 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
 })
 
 const ServicesPage = async (props: ServicesPageProps) => {
+  const params = await props.params
   const searchParams = await props.searchParams
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const services = await listServices(membership.organizationId)
   const canWrite = await hasPermission(
     session.user.id,
@@ -57,11 +60,9 @@ const ServicesPage = async (props: ServicesPageProps) => {
         )}
       </div>
 
-      {searchParams.error && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          Não foi possível salvar o serviço. Verifique os dados.
-        </p>
-      )}
+      <SearchParamsToast
+        errorMessages={{ invalid: "Não foi possível salvar o serviço. Verifique os dados." }}
+      />
 
       {services.length === 0 ? (
         <Card className="border-dashed">

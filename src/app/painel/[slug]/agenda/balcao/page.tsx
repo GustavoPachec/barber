@@ -12,21 +12,23 @@ import {
 import WalkInForm from "@/src/components/appointments/walk-in-form"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { listClients } from "@/src/modules/clients/queries"
 import { listProfessionals } from "@/src/modules/professionals/queries"
 import { listServices } from "@/src/modules/services/queries"
 
 interface WalkInPageProps {
+  params: Promise<{ slug: string }>
   searchParams: Promise<{
     error?: string
   }>
 }
 
 const WalkInPage = async (props: WalkInPageProps) => {
+  const params = await props.params
   const searchParams = await props.searchParams
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canWrite = await hasPermission(
     session.user.id,
     membership.organizationId,

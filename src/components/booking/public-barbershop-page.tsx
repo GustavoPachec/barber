@@ -96,7 +96,7 @@ const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
 
   return (
     <div
-      className="min-h-screen bg-background"
+      className="min-h-full bg-background"
       style={organizationThemeStyle(organization)}
     >
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">

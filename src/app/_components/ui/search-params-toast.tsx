@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { toast } from "sonner"
 
@@ -16,15 +16,23 @@ export const SearchParamsToast = ({
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
+  const handledKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
     const success = searchParams.get("success")
     const error = searchParams.get("error")
 
-    if (!success && !error) return
+    if (!success && !error) {
+      handledKeyRef.current = null
+      return
+    }
 
-    if (success && successMessage) {
-      toast.success(successMessage)
+    const key = `${success ?? ""}|${error ?? ""}`
+    if (handledKeyRef.current === key) return
+    handledKeyRef.current = key
+
+    if (success) {
+      toast.success(successMessage ?? "Ação concluída com sucesso.")
     } else if (error && errorMessages?.[error]) {
       toast.error(errorMessages[error])
     } else if (error) {

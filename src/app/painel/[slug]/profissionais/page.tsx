@@ -11,12 +11,15 @@ import {
 } from "@/src/app/_components/ui/card"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { listProfessionals } from "@/src/modules/professionals/queries"
 
-const ProfessionalsPage = async () => {
-  const { session, membership } = await requireOrganizationContext()
+interface ProfessionalsPageProps { params: Promise<{ slug: string }> }
+
+const ProfessionalsPage = async (props: ProfessionalsPageProps) => {
+  const params = await props.params
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const professionals = await listProfessionals(membership.organizationId)
   const canWrite = await hasPermission(
     session.user.id,

@@ -7,7 +7,7 @@ export default function AuthLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5 p-4">
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5 p-4">
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[100px]"

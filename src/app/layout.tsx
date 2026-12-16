@@ -36,7 +36,7 @@ export default function RootLayout({
       <body
         className={`${inter.className} bg-background text-foreground antialiased`}
       >
-        <div className="flex h-screen flex-col overflow-hidden">
+        <div className="flex h-dvh flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto">{children}</div>
           <Footer />
         </div>

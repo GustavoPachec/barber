@@ -18,11 +18,12 @@ import {
 } from "@/src/app/_components/ui/card"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { listAppointmentsByDate } from "@/src/modules/appointments/queries"
 
 interface AgendaPageProps {
+  params: Promise<{ slug: string }>
   searchParams: Promise<{
     date?: string
   }>
@@ -68,8 +69,11 @@ const resolveDate = (value?: string) => {
 }
 
 const AgendaPage = async (props: AgendaPageProps) => {
+  const params = await props.params
   const searchParams = await props.searchParams
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(
+    params.slug,
+  )
   const dateValue = searchParams.date ?? format(new Date(), "yyyy-MM-dd")
   const currentDate = resolveDate(dateValue)
   const dateKey = format(currentDate, "yyyy-MM-dd")

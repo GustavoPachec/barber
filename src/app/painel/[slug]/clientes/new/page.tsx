@@ -11,11 +11,16 @@ import {
 import ClientForm from "@/src/components/clients/client-form"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 
-const NewClientPage = async () => {
-  const { session, membership } = await requireOrganizationContext()
+interface NewClientPageProps {
+  params: Promise<{ slug: string }>
+}
+
+const NewClientPage = async (props: NewClientPageProps) => {
+  const params = await props.params
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canWrite = await hasPermission(
     session.user.id,
     membership.organizationId,

@@ -22,7 +22,7 @@ import {
 import PublicBookingLink from "@/src/components/dashboard/public-booking-link"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { db } from "@/src/lib/db"
 import {
@@ -48,8 +48,11 @@ const statusLabels: Record<string, string> = {
   EXPIRED: "Expirado",
 }
 
-const DashboardPage = async () => {
-  const { session, membership } = await requireOrganizationContext()
+interface DashboardPageProps { params: Promise<{ slug: string }> }
+
+const DashboardPage = async (props: DashboardPageProps) => {
+  const params = await props.params
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canRead = await hasPermission(
     session.user.id,
     membership.organizationId,

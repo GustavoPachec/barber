@@ -8,7 +8,7 @@ const SignInPage = async () => {
   if (session?.user) {
     const memberships = await listUserMemberships(session.user.id)
 
-    redirect(memberships.length > 0 ? "/painel" : "/")
+    redirect(memberships.length > 0 ? "/painel" : "/criar-barbearia")
   }
 
   return <SignInForm />

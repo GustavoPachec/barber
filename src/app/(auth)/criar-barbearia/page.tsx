@@ -14,6 +14,7 @@ import { Textarea } from "@/src/app/_components/ui/textarea"
 import { ThemePicker } from "@/src/components/organizations/theme-picker"
 import { listUserMemberships, requireSession } from "@/src/lib/auth/session"
 import { createOrganization } from "@/src/modules/organizations/actions"
+import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
 
 interface OnboardingPageProps {
   searchParams: Promise<{
@@ -37,10 +38,6 @@ const OnboardingPage = async (props: OnboardingPageProps) => {
     redirect("/painel")
   }
 
-  const errorMessage = searchParams.error
-    ? errorMessages[searchParams.error]
-    : null
-
   return (
     <Card className="w-full max-w-2xl border-border/60 shadow-xl">
       <CardHeader className="space-y-2 text-center">
@@ -54,6 +51,7 @@ const OnboardingPage = async (props: OnboardingPageProps) => {
       </CardHeader>
 
       <CardContent>
+        <SearchParamsToast errorMessages={errorMessages} />
         <form action={createOrganization} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -154,12 +152,6 @@ const OnboardingPage = async (props: OnboardingPageProps) => {
             </div>
             <ThemePicker />
           </div>
-
-          {errorMessage && (
-            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {errorMessage}
-            </p>
-          )}
 
           <Button type="submit" className="w-full">
             Criar barbearia

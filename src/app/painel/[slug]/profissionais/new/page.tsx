@@ -11,11 +11,16 @@ import {
 import ProfessionalForm from "@/src/components/professionals/professional-form"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 
-const NewProfessionalPage = async () => {
-  const { session, membership } = await requireOrganizationContext()
+interface NewProfessionalPageProps {
+  params: Promise<{ slug: string }>
+}
+
+const NewProfessionalPage = async (props: NewProfessionalPageProps) => {
+  const params = await props.params
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canWrite = await hasPermission(
     session.user.id,
     membership.organizationId,

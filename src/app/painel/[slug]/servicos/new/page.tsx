@@ -11,11 +11,16 @@ import {
 import ServiceForm from "@/src/components/services/service-form"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 
-const NewServicePage = async () => {
-  const { session, membership } = await requireOrganizationContext()
+interface NewServicePageProps {
+  params: Promise<{ slug: string }>
+}
+
+const NewServicePage = async (props: NewServicePageProps) => {
+  const params = await props.params
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canWrite = await hasPermission(
     session.user.id,
     membership.organizationId,

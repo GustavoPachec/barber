@@ -14,13 +14,14 @@ import {
 import ClientForm from "@/src/components/clients/client-form"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { deleteClient } from "@/src/modules/clients/actions"
 import { getClient, getClientAppointments } from "@/src/modules/clients/queries"
 
 interface ClientDetailPageProps {
   params: Promise<{
+    slug: string
     id: string
   }>
 }
@@ -42,7 +43,7 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
 
 const ClientDetailPage = async (props: ClientDetailPageProps) => {
   const params = await props.params
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const canWrite = await hasPermission(
     session.user.id,
     membership.organizationId,

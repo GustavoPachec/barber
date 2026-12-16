@@ -27,7 +27,7 @@ const ClientLoginPage = async (props: ClientLoginPageProps) => {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-background">
+    <main className="flex min-h-full flex-col bg-background">
       <header className="border-b border-border/60">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <Link

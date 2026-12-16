@@ -26,8 +26,9 @@ const statusLabels: Record<string, string> = {
   CONFIRMED: "Confirmado",
   IN_PROGRESS: "Em andamento",
   COMPLETED: "Concluído",
-  CANCELED: "Cancelado",
+  CANCELLED: "Cancelado",
   NO_SHOW: "Não compareceu",
+  EXPIRED: "Expirado",
 }
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -41,7 +42,7 @@ const ClientAppointmentsPage = async (props: ClientAppointmentsPageProps) => {
   const appointments = await getClientAppointments(organization.id, client.id)
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-full bg-background">
       <header className="border-b border-border/60">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link
@@ -120,7 +121,7 @@ const ClientAppointmentsPage = async (props: ClientAppointmentsPageProps) => {
                     </div>
                     <Badge
                       variant={
-                        appointment.status === "CANCELED"
+                        ["CANCELLED","NO_SHOW","EXPIRED"].includes(appointment.status)
                           ? "secondary"
                           : "default"
                       }

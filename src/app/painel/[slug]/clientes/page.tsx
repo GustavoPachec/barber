@@ -13,11 +13,13 @@ import {
 } from "@/src/app/_components/ui/card"
 import {
   hasPermission,
-  requireOrganizationContext,
+  requireOrganizationContextBySlug,
 } from "@/src/lib/auth/session"
 import { listClients } from "@/src/modules/clients/queries"
+import { SearchParamsToast } from "@/src/app/_components/ui/search-params-toast"
 
 interface ClientsPageProps {
+  params: Promise<{ slug: string }>
   searchParams: Promise<{
     search?: string
     error?: string
@@ -30,8 +32,9 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
 })
 
 const ClientsPage = async (props: ClientsPageProps) => {
+  const params = await props.params
   const searchParams = await props.searchParams
-  const { session, membership } = await requireOrganizationContext()
+  const { session, membership } = await requireOrganizationContextBySlug(params.slug)
   const clients = await listClients(
     membership.organizationId,
     searchParams.search,
@@ -62,13 +65,12 @@ const ClientsPage = async (props: ClientsPageProps) => {
         )}
       </div>
 
-      {searchParams.error && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {searchParams.error === "phone"
-            ? "Telefone já cadastrado ou inválido."
-            : "Não foi possível salvar o cliente."}
-        </p>
-      )}
+      <SearchParamsToast
+        errorMessages={{
+          phone: "Telefone já cadastrado ou inválido.",
+          invalid: "Não foi possível salvar o cliente.",
+        }}
+      />
 
       <form className="flex gap-2">
         <div className="relative flex-1">
