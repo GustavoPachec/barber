@@ -56,7 +56,7 @@ const DashboardNav = ({
             key={link.href}
             href={href}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
+              "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-all duration-200",
               isActive
                 ? "bg-primary/10 font-medium text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",

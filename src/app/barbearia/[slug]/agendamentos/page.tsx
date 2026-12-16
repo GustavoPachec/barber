@@ -64,7 +64,7 @@ const ClientAppointmentsPage = async (props: ClientAppointmentsPageProps) => {
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl animate-fade-in-soft space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">

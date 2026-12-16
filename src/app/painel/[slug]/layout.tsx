@@ -103,7 +103,7 @@ export default async function DashboardLayout(
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 lg:p-8 animate-fade-in-soft">{children}</main>
       </div>
     </div>
   )

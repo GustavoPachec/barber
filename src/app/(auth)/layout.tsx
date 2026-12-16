@@ -23,7 +23,7 @@ export default function AuthLayout({
         FSW Barber
       </Link>
 
-      <div className="relative flex w-full max-w-2xl justify-center">{children}</div>
+      <div className="relative flex w-full max-w-2xl animate-fade-in-soft justify-center">{children}</div>
     </div>
   )
 }

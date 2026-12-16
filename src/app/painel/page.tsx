@@ -23,7 +23,7 @@ const PanelIndexPage = async () => {
   }
 
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-full w-full max-w-4xl animate-fade-in-soft flex-col justify-center px-4 py-10">
       <div className="mb-6 flex items-center gap-2">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <ScissorsIcon className="h-5 w-5" />

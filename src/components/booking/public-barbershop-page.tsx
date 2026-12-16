@@ -260,7 +260,7 @@ const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {organizationProfessionals.map((professional) => (
-                <Card key={professional.id} className="border-border/60 bg-card/60">
+                <Card key={professional.id} className="border-border/60 bg-card/60 transition-colors duration-200 hover:border-primary/30">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
                       {professional.name.charAt(0).toUpperCase()}
