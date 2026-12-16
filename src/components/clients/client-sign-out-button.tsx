@@ -5,12 +5,18 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/src/app/_components/ui/button"
 import { signOut } from "@/src/lib/auth/client"
 
-const ClientSignOutButton = () => {
+interface ClientSignOutButtonProps {
+  organizationSlug: string
+}
+
+const ClientSignOutButton = ({
+  organizationSlug,
+}: ClientSignOutButtonProps) => {
   const router = useRouter()
 
   const handleSignOut = async () => {
     await signOut()
-    router.push("/")
+    router.push(`/barbearia/${organizationSlug}`)
     router.refresh()
   }
 

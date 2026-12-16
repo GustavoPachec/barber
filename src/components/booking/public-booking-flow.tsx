@@ -257,7 +257,7 @@ const PublicBookingFlow = ({
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             {isAuthenticated && (
               <Button asChild>
-                <Link href="/agendamentos">Meus agendamentos</Link>
+                <Link href={`/barbearia/${organizationSlug}/agendamentos`}>Meus agendamentos</Link>
               </Button>
             )}
             {!isAuthenticated && whatsappUrl && (

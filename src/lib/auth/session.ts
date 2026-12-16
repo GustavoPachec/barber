@@ -1,5 +1,5 @@
 import { and, asc, eq, isNull } from "drizzle-orm"
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { db } from "@/src/lib/db"
 import {
@@ -10,7 +10,6 @@ import {
   roles,
 } from "@/src/lib/db/schema"
 import type { PermissionKey, RoleKey } from "@/src/lib/permissions"
-import { getDefaultOrganization } from "@/src/modules/organizations/queries"
 import { auth } from "."
 
 export const getSession = async () => {
@@ -134,23 +133,27 @@ export const hasPermission = async (
   return permissionKeys.has(permission)
 }
 
-export const requireOrganizationContext = async () => {
+export const requireOrganizationContext = async (organizationId?: string) => {
   const session = await requireSession()
-  const organization = await getDefaultOrganization()
-
-  if (!organization) {
-    notFound()
-  }
-
-  const membership = await getActiveMembership(session.user.id, organization.id)
+  const activeOrganizationSlug = (await cookies()).get(
+    "barber_active_org",
+  )?.value
+  const membership = activeOrganizationSlug
+    ? await getMembershipBySlug(session.user.id, activeOrganizationSlug)
+    : await getActiveMembership(session.user.id, organizationId)
 
   if (!membership) {
-    redirect("/agendamentos")
+    const fallbackMembership = await getActiveMembership(session.user.id)
+
+    if (fallbackMembership) {
+      redirect(`/painel/${fallbackMembership.organizationSlug}/dashboard`)
+    }
+
+    redirect("/criar-barbearia")
   }
 
   return {
     session,
-    organization,
     membership: {
       ...membership,
       roleKey: membership.roleKey as RoleKey,
@@ -167,7 +170,7 @@ export const requirePermission = async (permission: PermissionKey) => {
   )
 
   if (!allowed) {
-    redirect(`/painel`)
+    redirect(`/painel/${context.membership.organizationSlug}/dashboard`)
   }
 
   return context

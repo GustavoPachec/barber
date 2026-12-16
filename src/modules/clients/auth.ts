@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { getSession } from "@/src/lib/auth/session"
 import { db } from "@/src/lib/db"
 import { clients } from "@/src/lib/db/schema"
-import { getDefaultOrganization } from "@/src/modules/organizations/queries"
+import { getOrganizationBySlug } from "@/src/modules/organizations/queries"
 
 export const getClientForAuthUser = async (
   organizationId: string,
@@ -24,8 +24,8 @@ export const getClientForAuthUser = async (
   return client ?? null
 }
 
-export const getDefaultClientContext = async () => {
-  const organization = await getDefaultOrganization()
+export const getOrganizationClientContext = async (slug: string) => {
+  const organization = await getOrganizationBySlug(slug)
 
   if (!organization) {
     notFound()
@@ -37,13 +37,16 @@ export const getDefaultClientContext = async () => {
     return { organization, session: null, client: null }
   }
 
-  const client = await getClientForAuthUser(organization.id, session.user.id)
+  const client = await getClientForAuthUser(
+    organization.id,
+    session.user.id,
+  )
 
   return { organization, session, client }
 }
 
-export const requireDefaultClientContext = async () => {
-  const organization = await getDefaultOrganization()
+export const requireClientContext = async (slug: string) => {
+  const organization = await getOrganizationBySlug(slug)
 
   if (!organization) {
     notFound()
@@ -52,13 +55,16 @@ export const requireDefaultClientContext = async () => {
   const session = await getSession()
 
   if (!session?.user) {
-    redirect("/entrar")
+    redirect(`/barbearia/${slug}/entrar`)
   }
 
-  const client = await getClientForAuthUser(organization.id, session.user.id)
+  const client = await getClientForAuthUser(
+    organization.id,
+    session.user.id,
+  )
 
   if (!client) {
-    redirect("/cadastro?complete=1")
+    redirect(`/barbearia/${slug}/cadastro?complete=1`)
   }
 
   return { organization, session, client }

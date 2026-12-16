@@ -1,53 +1,17 @@
 import { redirect } from "next/navigation"
-import { ClientLoginForm } from "@/src/components/clients/client-auth-form"
-import {
-  getActiveMembership,
-  getSession,
-} from "@/src/lib/auth/session"
-import { getClientForAuthUser } from "@/src/modules/clients/auth"
-import { getDefaultOrganization } from "@/src/modules/organizations/queries"
+import SignInForm from "@/src/components/auth/sign-in-form"
+import { getSession, listUserMemberships } from "@/src/lib/auth/session"
 
-interface SignInPageProps {
-  searchParams: Promise<{
-    tipo?: string
-  }>
-}
-
-const SignInPage = async (props: SignInPageProps) => {
-  const searchParams = await props.searchParams
-  const organization = await getDefaultOrganization()
-
-  if (!organization) {
-    redirect("/")
-  }
-
+const SignInPage = async () => {
   const session = await getSession()
 
   if (session?.user) {
-    const membership = await getActiveMembership(
-      session.user.id,
-      organization.id,
-    )
+    const memberships = await listUserMemberships(session.user.id)
 
-    if (membership) {
-      redirect("/painel")
-    }
-
-    const client = await getClientForAuthUser(organization.id, session.user.id)
-
-    if (client) {
-      redirect("/agendamentos")
-    }
-
-    redirect("/cadastro?complete=1")
+    redirect(memberships.length > 0 ? "/painel" : "/")
   }
 
-  return (
-    <ClientLoginForm
-      organizationName={organization.name}
-      variant={searchParams.tipo === "admin" ? "admin" : "client"}
-    />
-  )
+  return <SignInForm />
 }
 
 export default SignInPage

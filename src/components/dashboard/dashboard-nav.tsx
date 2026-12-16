@@ -4,6 +4,7 @@ import {
   CalendarIcon,
   LayoutDashboardIcon,
   ScissorsIcon,
+  SettingsIcon,
   UsersIcon,
   UserSquare2Icon,
 } from "lucide-react"
@@ -12,7 +13,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/src/app/_lib/utils"
 
 const links = [
-  { href: "", label: "Dashboard", icon: LayoutDashboardIcon },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
   { href: "/agenda", label: "Agenda", icon: CalendarIcon },
   { href: "/clientes", label: "Clientes", icon: UsersIcon },
   {
@@ -21,15 +22,20 @@ const links = [
     icon: UserSquare2Icon,
   },
   { href: "/servicos", label: "Serviços", icon: ScissorsIcon },
+  { href: "/configuracoes", label: "Configurações", icon: SettingsIcon },
 ]
 
 interface DashboardNavProps {
+  organizationSlug: string
   horizontal?: boolean
 }
 
-const DashboardNav = ({ horizontal = false }: DashboardNavProps) => {
+const DashboardNav = ({
+  organizationSlug,
+  horizontal = false,
+}: DashboardNavProps) => {
   const pathname = usePathname()
-  const basePath = "/painel"
+  const basePath = `/painel/${organizationSlug}`
 
   return (
     <nav
@@ -43,9 +49,7 @@ const DashboardNav = ({ horizontal = false }: DashboardNavProps) => {
         const Icon = link.icon
         const href = `${basePath}${link.href}`
         const isActive =
-          link.href === ""
-            ? pathname === basePath
-            : pathname === href || pathname.startsWith(`${href}/`)
+          pathname === href || pathname.startsWith(`${href}/`)
 
         return (
           <Link

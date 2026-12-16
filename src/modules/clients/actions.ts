@@ -35,14 +35,14 @@ export const saveClient = async (formData: FormData) => {
   const parsed = parseClientForm(formData)
 
   if (!parsed.success) {
-    redirect(`/painel/clientes?error=invalid`)
+    redirect(`/painel/${membership.organizationSlug}/clientes?error=invalid`)
   }
 
   const { id, name, phone, email, birthDate, notes } = parsed.data
   const phoneE164 = phone.replace(/\D/g, "")
 
   if (phoneE164.length < 10) {
-    redirect(`/painel/clientes?error=phone`)
+    redirect(`/painel/${membership.organizationSlug}/clientes?error=phone`)
   }
 
   const values = {
@@ -65,8 +65,8 @@ export const saveClient = async (formData: FormData) => {
         ),
       )
 
-    revalidatePath(`/painel/clientes`)
-    redirect(`/painel/clientes/${id}`)
+    revalidatePath(`/painel/${membership.organizationSlug}/clientes`)
+    redirect(`/painel/${membership.organizationSlug}/clientes/${id}`)
   }
 
   try {
@@ -77,11 +77,11 @@ export const saveClient = async (formData: FormData) => {
     })
   } catch (error) {
     console.error(error)
-    redirect(`/painel/clientes?error=phone`)
+    redirect(`/painel/${membership.organizationSlug}/clientes?error=phone`)
   }
 
-  revalidatePath(`/painel/clientes`)
-  redirect(`/painel/clientes`)
+  revalidatePath(`/painel/${membership.organizationSlug}/clientes`)
+  redirect(`/painel/${membership.organizationSlug}/clientes`)
 }
 
 export const deleteClient = async (formData: FormData) => {
@@ -95,7 +95,7 @@ export const deleteClient = async (formData: FormData) => {
   const id = formData.get("id")
 
   if (typeof id !== "string" || id.length === 0) {
-    redirect(`/painel/clientes?error=invalid`)
+    redirect(`/painel/${membership.organizationSlug}/clientes?error=invalid`)
   }
 
   await db
@@ -111,6 +111,6 @@ export const deleteClient = async (formData: FormData) => {
       ),
     )
 
-  revalidatePath(`/painel/clientes`)
-  redirect(`/painel/clientes`)
+  revalidatePath(`/painel/${membership.organizationSlug}/clientes`)
+  redirect(`/painel/${membership.organizationSlug}/clientes`)
 }

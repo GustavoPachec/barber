@@ -7,8 +7,8 @@ import {
   ScissorsIcon,
   ShieldCheckIcon,
   UserRoundIcon,
-  WalletIcon,
 } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/src/app/_components/ui/badge"
 import { Button } from "@/src/app/_components/ui/button"
@@ -26,10 +26,18 @@ import {
   professionals,
   services,
 } from "@/src/lib/db/schema"
-import { getDefaultClientContext } from "@/src/modules/clients/auth"
+import { organizationThemeStyle } from "@/src/lib/theme"
+import { getOrganizationClientContext } from "@/src/modules/clients/auth"
+import { getOrganizationBySlug } from "@/src/modules/organizations/queries"
 
-const PublicBarbershopPage = async () => {
-  const { organization, client } = await getDefaultClientContext()
+export const getPublicBarbershopBySlug = getOrganizationBySlug
+
+interface PublicBarbershopPageProps {
+  slug: string
+}
+
+const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
+  const { organization, client } = await getOrganizationClientContext(slug)
 
   const [organizationServices, organizationProfessionals, serviceLinks] =
     await Promise.all([
@@ -87,31 +95,48 @@ const PublicBarbershopPage = async () => {
   })
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className="min-h-screen bg-background"
+      style={organizationThemeStyle(organization)}
+    >
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link
-            href="/"
+            href={`/barbearia/${organization.slug}`}
             className="flex min-w-0 items-center gap-2"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ScissorsIcon className="h-4 w-4" />
-            </span>
+            {organization.logoUrl ? (
+              <Image
+                src={organization.logoUrl}
+                alt={organization.name}
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-lg object-cover"
+              />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <ScissorsIcon className="h-4 w-4" />
+              </span>
+            )}
             <span className="truncate font-bold">{organization.name}</span>
           </Link>
 
           <div className="flex items-center gap-2">
             {client ? (
               <Button variant="outline" size="sm" asChild>
-                <Link href="/agendamentos">Meus agendamentos</Link>
+                <Link href={`/barbearia/${organization.slug}/agendamentos`}>
+                  Meus agendamentos
+                </Link>
               </Button>
             ) : (
               <>
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
-                  <Link href="/entrar?tipo=admin">Sou admin</Link>
+                  <Link href="/entrar">Sou admin</Link>
                 </Button>
                 <Button size="sm" asChild>
-                  <Link href="/entrar">Entrar</Link>
+                  <Link href={`/barbearia/${organization.slug}/entrar`}>
+                    Entrar
+                  </Link>
                 </Button>
               </>
             )}
@@ -319,13 +344,15 @@ const PublicBarbershopPage = async () => {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Button asChild className="w-full">
-                    <Link href="/entrar">
+                    <Link href={`/barbearia/${organization.slug}/entrar`}>
                       <LogInIcon className="mr-2 h-4 w-4" />
                       Entrar como cliente
                     </Link>
                   </Button>
                   <Button asChild variant="outline" className="w-full">
-                    <Link href="/cadastro">Criar conta de cliente</Link>
+                    <Link href={`/barbearia/${organization.slug}/cadastro`}>
+                      Criar conta de cliente
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>
@@ -342,7 +369,7 @@ const PublicBarbershopPage = async () => {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Button asChild variant="secondary" className="w-full">
-                    <Link href="/entrar?tipo=admin">
+                    <Link href="/entrar">
                       <ShieldCheckIcon className="mr-2 h-4 w-4" />
                       Entrar como admin
                     </Link>

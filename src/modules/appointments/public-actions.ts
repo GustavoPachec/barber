@@ -248,10 +248,10 @@ export const createPublicBookingAction = async (input: {
       return appointment.id
     })
 
-    revalidatePath(`/`)
-    revalidatePath(`/agendamentos`)
-    revalidatePath(`/painel/agenda`)
-    revalidatePath(`/painel/clientes`)
+    revalidatePath(`/barbearia/${organization.slug}`)
+    revalidatePath(`/barbearia/${organization.slug}/agendamentos`)
+    revalidatePath(`/painel/${organization.slug}/agenda`)
+    revalidatePath(`/painel/${organization.slug}/clientes`)
 
     return {
       success: true,

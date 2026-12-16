@@ -41,7 +41,7 @@ export const saveProfessional = async (formData: FormData) => {
   const parsed = parseProfessionalForm(formData)
 
   if (!parsed.success) {
-    redirect(`/painel/profissionais?error=invalid`)
+    redirect(`/painel/${membership.organizationSlug}/profissionais?error=invalid`)
   }
 
   const { id, name, phone, email, imageUrl, bio, isActive } = parsed.data
@@ -65,8 +65,8 @@ export const saveProfessional = async (formData: FormData) => {
           eq(professionals.organizationId, membership.organizationId),
         ),
       )
-    revalidatePath(`/painel/profissionais`)
-    redirect(`/painel/profissionais/${id}`)
+    revalidatePath(`/painel/${membership.organizationSlug}/profissionais`)
+    redirect(`/painel/${membership.organizationSlug}/profissionais/${id}`)
   }
 
   const activeServices = await db
@@ -117,8 +117,8 @@ export const saveProfessional = async (formData: FormData) => {
     return professional.id
   })
 
-  revalidatePath(`/painel/profissionais`)
-  redirect(`/painel/profissionais/${professionalId}`)
+  revalidatePath(`/painel/${membership.organizationSlug}/profissionais`)
+  redirect(`/painel/${membership.organizationSlug}/profissionais/${professionalId}`)
 }
 
 export const updateWorkingHours = async (formData: FormData) => {
@@ -132,7 +132,7 @@ export const updateWorkingHours = async (formData: FormData) => {
   const professionalId = formData.get("professionalId")
 
   if (typeof professionalId !== "string" || professionalId.length === 0) {
-    redirect(`/painel/profissionais?error=invalid`)
+    redirect(`/painel/${membership.organizationSlug}/profissionais?error=invalid`)
   }
 
   const [professional] = await db
@@ -147,7 +147,7 @@ export const updateWorkingHours = async (formData: FormData) => {
     .limit(1)
 
   if (!professional) {
-    redirect(`/painel/profissionais?error=invalid`)
+    redirect(`/painel/${membership.organizationSlug}/profissionais?error=invalid`)
   }
 
   const rows: (typeof workingHours.$inferInsert)[] = []
@@ -186,7 +186,7 @@ export const updateWorkingHours = async (formData: FormData) => {
   }
 
   if (hasInvalidHours) {
-    redirect(`/painel/profissionais/${professionalId}?error=hours`)
+    redirect(`/painel/${membership.organizationSlug}/profissionais/${professionalId}?error=hours`)
   }
 
   await db.transaction(async (tx) => {
@@ -204,10 +204,10 @@ export const updateWorkingHours = async (formData: FormData) => {
     }
   })
 
-  revalidatePath(`/painel/profissionais`)
-  revalidatePath(`/painel/profissionais/${professionalId}`)
-  revalidatePath(`/`)
-  redirect(`/painel/profissionais/${professionalId}`)
+  revalidatePath(`/painel/${membership.organizationSlug}/profissionais`)
+  revalidatePath(`/painel/${membership.organizationSlug}/profissionais/${professionalId}`)
+  revalidatePath(`/barbearia/${membership.organizationSlug}`)
+  redirect(`/painel/${membership.organizationSlug}/profissionais/${professionalId}`)
 }
 
 export const deleteProfessional = async (formData: FormData) => {
@@ -221,7 +221,7 @@ export const deleteProfessional = async (formData: FormData) => {
   const id = formData.get("id")
 
   if (typeof id !== "string" || id.length === 0) {
-    redirect(`/painel/profissionais?error=invalid`)
+    redirect(`/painel/${membership.organizationSlug}/profissionais?error=invalid`)
   }
 
   await db
@@ -238,7 +238,7 @@ export const deleteProfessional = async (formData: FormData) => {
       ),
     )
 
-  revalidatePath(`/painel/profissionais`)
-  revalidatePath(`/`)
-  redirect(`/painel/profissionais`)
+  revalidatePath(`/painel/${membership.organizationSlug}/profissionais`)
+  revalidatePath(`/barbearia/${membership.organizationSlug}`)
+  redirect(`/painel/${membership.organizationSlug}/profissionais`)
 }
