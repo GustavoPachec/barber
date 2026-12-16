@@ -131,76 +131,71 @@ const WalkInForm = ({
       )}
 
       <input type="hidden" name="date" value={date} />
+      {clientMode === "existing" && (
+        <input type="hidden" name="clientId" value={clientId} />
+      )}
 
       <div className="space-y-3">
         <span className="text-sm font-medium">Cliente</span>
         <div className="flex gap-2">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={clientMode === "new" ? "default" : "outline"}
+            className="rounded-full"
             onClick={() => setClientMode("new")}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-              clientMode === "new"
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background hover:bg-muted"
-            }`}
           >
             Novo cliente
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant={clientMode === "existing" ? "default" : "outline"}
+            className="rounded-full"
             onClick={() => setClientMode("existing")}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-              clientMode === "existing"
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background hover:bg-muted"
-            }`}
           >
             Cliente existente
-          </button>
+          </Button>
         </div>
 
         {clientMode === "existing" ? (
-          <select
-            name="clientId"
-            value={clientId}
-            onChange={(event) => setClientId(event.target.value)}
-            className={inputClassName}
-            required
-          >
-            <option value="">Selecione o cliente</option>
-            {clients.map((client) => (
-              <option key={client.id} value={client.id}>
-                {client.name} · {client.phoneE164}
-              </option>
-            ))}
-          </select>
+          <Select value={clientId} onValueChange={setClientId} required>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecione o cliente" />
+            </SelectTrigger>
+            <SelectContent>
+              {clients.map((client) => (
+                <SelectItem key={client.id} value={client.id}>
+                  {client.name} · {client.phoneE164}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
-            <input
+            <Input
               name="clientName"
               value={clientName}
               onChange={(event) => setClientName(event.target.value)}
               placeholder="Nome"
-              className={inputClassName}
               required
               maxLength={120}
             />
-            <input
+            <Input
               name="clientPhone"
               value={clientPhone}
               onChange={(event) => setClientPhone(event.target.value)}
               placeholder="WhatsApp"
-              className={inputClassName}
               required
               maxLength={30}
             />
-            <input
+            <Input
               name="clientEmail"
               type="email"
               value={clientEmail}
               onChange={(event) => setClientEmail(event.target.value)}
               placeholder="E-mail (opcional)"
-              className={`${inputClassName} sm:col-span-2`}
+              className="sm:col-span-2"
             />
           </div>
         )}
@@ -247,21 +242,20 @@ const WalkInForm = ({
       </div>
 
       <div className="space-y-2">
-        <span className="text-sm font-medium">Profissional</span>
-        <select
-          name="professionalId"
-          value={professionalId}
-          onChange={(event) => setProfessionalId(event.target.value)}
-          className={inputClassName}
-          required
-        >
-          <option value="">Selecione o profissional</option>
-          {professionals.map((professional) => (
-            <option key={professional.id} value={professional.id}>
-              {professional.name}
-            </option>
-          ))}
-        </select>
+        <Label>Profissional</Label>
+        <Select value={professionalId} onValueChange={setProfessionalId}>
+          <SelectTrigger>
+            <SelectValue placeholder="Selecione o profissional" />
+          </SelectTrigger>
+          <SelectContent>
+            {professionals.map((professional) => (
+              <SelectItem key={professional.id} value={professional.id}>
+                {professional.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <input type="hidden" name="professionalId" value={professionalId} />
       </div>
 
       <div className="space-y-2">
@@ -297,16 +291,13 @@ const WalkInForm = ({
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="walkin-notes" className="text-sm font-medium">
-          Observações
-        </label>
-        <textarea
+        <Label htmlFor="walkin-notes">Observações</Label>
+        <Textarea
           id="walkin-notes"
           name="notes"
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           placeholder="Opcional"
-          className="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           maxLength={500}
         />
       </div>
