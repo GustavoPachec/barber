@@ -18,6 +18,12 @@ const config = {
       },
     },
     extend: {
+      backgroundImage: {
+        "barber-scene": "url('/barber-ambient.svg')",
+      },
+      backgroundSize: {
+        scene: "cover",
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

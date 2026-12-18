@@ -114,3 +114,71 @@
   }
 }
 
+@layer components {
+  .barber-pole {
+    background-image: repeating-linear-gradient(
+      62deg,
+      transparent 0 26px,
+      hsl(var(--primary) / 0.16) 26px 40px,
+      hsl(var(--foreground) / 0.1) 40px 54px,
+      hsl(var(--accent) / 0.18) 54px 68px,
+      transparent 68px 94px
+    );
+    animation: barber-pole-drift 18s linear infinite;
+    will-change: transform;
+  }
+
+  .barber-pole-glow {
+    background-image: repeating-linear-gradient(
+      62deg,
+      transparent 0 34px,
+      hsl(var(--primary) / 0.22) 34px 42px,
+      hsl(var(--accent) / 0.2) 42px 50px,
+      transparent 50px 84px
+    );
+    animation: barber-pole-drift 26s linear infinite reverse;
+  }
+
+  @keyframes barber-pole-drift {
+    from {
+      transform: translate3d(-6%, -6%, 0);
+    }
+    to {
+      transform: translate3d(6%, 6%, 0);
+    }
+  }
+
+  @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+    .barber-pole,
+    .barber-pole-glow {
+      animation: none;
+      transform: none;
+    }
+  }
+}
+
+@layer components {
+  .barber-scene {
+    background-image: url("/barber-ambient.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  @media (max-width: 767px) {
+    .barber-scene {
+      background-image:
+        radial-gradient(
+          ellipse at 50% 12%,
+          hsl(var(--primary) / 0.18),
+          transparent 55%
+        ),
+        radial-gradient(
+          ellipse at 100% 100%,
+          hsl(var(--accent) / 0.16),
+          transparent 60%
+        ),
+        linear-gradient(160deg, hsl(var(--background)), hsl(var(--secondary)));
+    }
+  }
+}
+

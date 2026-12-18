@@ -144,26 +144,32 @@ const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-5xl space-y-10 px-4 py-6 pb-28 sm:px-6 sm:py-10 sm:pb-10">
         <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/20 via-card to-card p-6 sm:p-8">
           <div
             aria-hidden
             className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/25 blur-3xl"
           />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -left-10 bottom-0 h-40 w-40 rounded-full bg-primary/15 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.18),transparent_45%)]"
+          />
           <div className="relative grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div className="space-y-4">
-              <Badge variant="secondary" className="w-fit">
-                Barbearia
+              <Badge variant="secondary" className="w-fit border-primary/20 bg-primary/10 text-primary">
+                Agendamento online
               </Badge>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
                   {organization.name}
                 </h1>
-                {organization.description && (
-                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {organization.description}
-                  </p>
-                )}
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {organization.description || "Escolha seu serviço, horário e barbeiro em poucos cliques."}
+                </p>
               </div>
 
               <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
@@ -173,10 +179,14 @@ const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
                     {organization.address}
                   </span>
                 )}
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheckIcon className="h-4 w-4 shrink-0 text-primary" />
+                  Reserva rápida e segura
+                </span>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                <Button asChild>
+                <Button asChild className="shadow-[0_0_24px_hsl(var(--primary)/0.25)]">
                   <a href="#agendar">Agendar horário</a>
                 </Button>
                 {whatsappUrl && (
@@ -210,6 +220,27 @@ const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
               })}
             </div>
           </div>
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-3">
+          {[
+            { icon: ShieldCheckIcon, title: "Confirmação imediata", desc: "Horário reservado na hora." },
+            { icon: ClockIcon, title: "Sem espera", desc: "Escolha o melhor horário pra você." },
+            { icon: ScissorsIcon, title: "Profissionais de confiança", desc: "Atendimento com quem você prefere." },
+          ].map((item) => {
+            const Icon = item.icon
+            return (
+              <div key={item.title} className="flex items-start gap-3 rounded-xl border border-border/60 bg-card/40 p-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">{item.title}</p>
+                  <p className="text-xs text-muted-foreground">{item.desc}</p>
+                </div>
+              </div>
+            )
+          })}
         </section>
 
         <section id="servicos" className="space-y-4">
@@ -383,6 +414,18 @@ const PublicBarbershopPage = async ({ slug }: PublicBarbershopPageProps) => {
           </section>
         )}
       </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/90 p-3 backdrop-blur sm:hidden">
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{organization.name}</p>
+            <p className="text-xs text-muted-foreground">Agende em poucos toques</p>
+          </div>
+          <Button asChild className="shrink-0 shadow-[0_0_20px_hsl(var(--primary)/0.25)]">
+            <a href="#agendar">Agendar</a>
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }
