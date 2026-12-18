@@ -6,19 +6,11 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Button } from "@/src/app/_components/ui/button"
 import { Card, CardContent } from "@/src/app/_components/ui/card"
+import GoogleIcon from "@/src/components/auth/google-icon"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
 import { signIn, signUp } from "@/src/lib/auth/client"
 import { completeClientRegistration } from "@/src/modules/clients/auth-actions"
-
-const GoogleIcon = () => (
-  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-    <path
-      fill="currentColor"
-      d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.5-1.73 4.4-5.27 4.4-3.17 0-5.75-2.62-5.75-5.85s2.58-5.85 5.75-5.85c1.8 0 3.01.77 3.7 1.43l2.53-2.44C16.75 4.2 14.72 3.3 12.17 3.3 6.9 3.3 2.63 7.57 2.63 12.63S6.9 21.96 12.17 21.96c5.55 0 9.23-3.9 9.23-9.39 0-.63-.07-1.1-.15-1.47Z"
-    />
-  </svg>
-)
 
 interface ClientSignUpFormProps {
   organizationSlug: string
@@ -126,7 +118,7 @@ export const ClientSignUpForm = ({
   }
 
   return (
-    <Card className="w-full max-w-md border-border/60 shadow-xl">
+    <Card className="w-full max-w-md border-border/60 bg-card/80 shadow-2xl backdrop-blur-xl">
       <CardContent className="space-y-6 p-6 sm:p-8">
         <div className="space-y-2 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
@@ -222,9 +214,7 @@ export const ClientSignUpForm = ({
                     autoComplete="new-password"
                     placeholder="Repita"
                     value={confirmPassword}
-                    onChange={(event) =>
-                      setConfirmPassword(event.target.value)
-                    }
+                    onChange={(event) => setConfirmPassword(event.target.value)}
                     required
                     minLength={8}
                   />
@@ -267,11 +257,11 @@ export const ClientSignUpForm = ({
             <Button
               type="button"
               variant="outline"
-              className="w-full gap-2"
+              className="google-btn w-full gap-2"
               onClick={handleGoogle}
               disabled={isLoading}
             >
-              <GoogleIcon />
+              <GoogleIcon className="google-icon" />
               Continuar com Google
             </Button>
 
@@ -342,7 +332,7 @@ export const ClientLoginForm = ({
   }
 
   return (
-    <Card className="w-full max-w-md border-border/60 shadow-xl">
+    <Card className="w-full max-w-md border-border/60 bg-card/80 shadow-2xl backdrop-blur-xl">
       <CardContent className="space-y-6 p-6 sm:p-8">
         <div className="space-y-2 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
@@ -414,11 +404,11 @@ export const ClientLoginForm = ({
         <Button
           type="button"
           variant="outline"
-          className="w-full gap-2"
+          className="google-btn w-full gap-2"
           onClick={handleGoogle}
           disabled={isLoading}
         >
-          <GoogleIcon />
+          <GoogleIcon className="google-icon" />
           Continuar com Google
         </Button>
 

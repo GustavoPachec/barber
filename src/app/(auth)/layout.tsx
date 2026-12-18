@@ -1,5 +1,7 @@
-import { ScissorsIcon } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
+import AuthStage from "@/src/components/auth/auth-stage"
+import AmbientBackground from "@/src/components/ui/ambient-background"
 
 export default function AuthLayout({
   children,
@@ -7,23 +9,24 @@ export default function AuthLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5 p-4">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[100px]"
-      />
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-background p-4 sm:p-6 lg:p-10">
+      <AmbientBackground />
 
       <Link
         href="/"
-        className="absolute left-4 top-4 flex items-center gap-2 text-sm font-semibold transition-opacity hover:opacity-80 sm:left-6 sm:top-6"
+        className="absolute right-4 top-4 z-20 transition-opacity hover:opacity-80 sm:right-6 sm:top-6"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <ScissorsIcon className="h-4 w-4" />
-        </span>
-        FSW Barber
+        <Image
+          src="/logo.png"
+          alt="FSW Barber"
+          width={105}
+          height={20}
+          priority
+          className="h-auto w-24 drop-shadow-[0_0_14px_hsl(var(--primary)/0.45)] sm:w-28"
+        />
       </Link>
 
-      <div className="relative flex w-full max-w-2xl animate-fade-in-soft justify-center">{children}</div>
+      <AuthStage>{children}</AuthStage>
     </div>
   )
 }

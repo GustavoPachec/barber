@@ -1,13 +1,14 @@
 "use client"
 
 import { Loader2, LockIcon, LogInIcon, MailIcon } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Button } from "@/src/app/_components/ui/button"
-import { Card, CardContent } from "@/src/app/_components/ui/card"
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
+import AuthCard from "@/src/components/auth/auth-card"
+import FanOpenLink from "@/src/components/auth/fan-open-link"
+import GoogleIcon from "@/src/components/auth/google-icon"
 import { signIn } from "@/src/lib/auth/client"
 
 const SignInForm = () => {
@@ -47,20 +48,17 @@ const SignInForm = () => {
   }
 
   return (
-    <Card className="w-full max-w-md border-border/60 shadow-xl">
-      <CardContent className="space-y-6 p-6 sm:p-8">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <LogInIcon className="h-6 w-6 text-primary" />
-          </div>
-          <h1 className="text-2xl font-bold">Entrar no painel</h1>
-          <p className="text-sm text-muted-foreground">
-            Acesse sua barbearia e gerencie a operação.
-          </p>
-        </div>
-
-        <form onSubmit={handleEmailSignIn} className="space-y-4">
-          <div className="space-y-2">
+    <AuthCard
+      icon={<LogInIcon className="h-5 w-5" />}
+      eyebrow="FSW / Acesso proprietário"
+      title="Entrar no painel"
+      description="Acesse sua barbearia e gerencie a operação."
+      index="01"
+      className="max-w-xl"
+    >
+      <form onSubmit={handleEmailSignIn} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:max-w-[260px]">
             <Label htmlFor="email">E-mail</Label>
             <div className="relative">
               <MailIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -77,7 +75,7 @@ const SignInForm = () => {
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:max-w-[260px]">
             <Label htmlFor="password">Senha</Label>
             <div className="relative">
               <LockIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -93,14 +91,20 @@ const SignInForm = () => {
               />
             </div>
           </div>
+        </div>
 
-          {error && (
-            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
+        {error && (
+          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            type="submit"
+            className="w-full px-6 sm:w-auto"
+            disabled={isLoading}
+          >
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -110,40 +114,26 @@ const SignInForm = () => {
               "Entrar"
             )}
           </Button>
-        </form>
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">ou</span>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="google-btn w-full gap-2 sm:w-auto"
+            onClick={handleGoogleSignIn}
+          >
+            <GoogleIcon className="google-icon" />
+            Continuar com Google
+          </Button>
         </div>
+      </form>
 
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full gap-2"
-          onClick={handleGoogleSignIn}
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.5-1.73 4.4-5.27 4.4-3.17 0-5.75-2.62-5.75-5.85s2.58-5.85 5.75-5.85c1.8 0 3.01.77 3.7 1.43l2.53-2.44C16.75 4.2 14.72 3.3 12.17 3.3 6.9 3.3 2.63 7.57 2.63 12.63S6.9 21.96 12.17 21.96c5.55 0 9.23-3.9 9.23-9.39 0-.63-.07-1.1-.15-1.47Z"
-            />
-          </svg>
-          Continuar com Google
-        </Button>
-
-        <p className="text-center text-xs text-muted-foreground">
-          Ainda não tem conta?{" "}
-          <Link href="/cadastro" className="font-medium text-primary">
-            Criar conta de proprietário
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+      <p className="text-center text-xs text-muted-foreground sm:text-right">
+        Ainda não tem conta?{" "}
+        <FanOpenLink href="/cadastro" className="font-medium text-primary">
+          Criar conta de proprietário
+        </FanOpenLink>
+      </p>
+    </AuthCard>
   )
 }
 
