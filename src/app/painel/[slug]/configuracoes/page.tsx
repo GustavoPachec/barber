@@ -11,6 +11,7 @@ import {
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
 import { Textarea } from "@/src/app/_components/ui/textarea"
+import { LogoUploader } from "@/src/components/organizations/logo-uploader"
 import { ThemePicker } from "@/src/components/organizations/theme-picker"
 import {
   hasPermission,
@@ -117,13 +118,12 @@ const SettingsPage = async (props: SettingsPageProps) => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="settings-logo">URL da foto/logo</Label>
-                <Input
-                  id="settings-logo"
+                <Label>Foto / logo</Label>
+                <LogoUploader
                   name="logoUrl"
-                  type="url"
-                  placeholder="https://exemplo.com/logo.png"
-                  defaultValue={organization.logoUrl ?? ""}
+                  scope="organization"
+                  slug={organization.slug}
+                  defaultUrl={organization.logoUrl}
                 />
               </div>
 

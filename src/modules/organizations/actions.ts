@@ -32,9 +32,15 @@ const createOrganizationSchema = z.object({
     .max(80)
     .regex(/^[a-z0-9-]+$/, "Use apenas letras, números e hífen"),
   logoUrl: z
-    .union([z.string().trim().url("URL da foto inválida"), z.literal("")])
+    .string()
+    .trim()
+    .max(500)
     .optional()
-    .default(""),
+    .default("")
+    .refine(
+      (v) => !v || v.startsWith("/uploads/") || /^https?:\/\//.test(v),
+      "Foto inválida",
+    ),
   phone: z.string().trim().max(30).optional().default(""),
   email: z
     .union([z.string().trim().email("E-mail inválido"), z.literal("")])

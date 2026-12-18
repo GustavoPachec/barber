@@ -11,6 +11,7 @@ import {
 import { Input } from "@/src/app/_components/ui/input"
 import { Label } from "@/src/app/_components/ui/label"
 import { Textarea } from "@/src/app/_components/ui/textarea"
+import { LogoUploader } from "@/src/components/organizations/logo-uploader"
 import { ThemePicker } from "@/src/components/organizations/theme-picker"
 import { listUserMemberships, requireSession } from "@/src/lib/auth/session"
 import { createOrganization } from "@/src/modules/organizations/actions"
@@ -85,16 +86,8 @@ const OnboardingPage = async (props: OnboardingPageProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="logoUrl">URL da foto/logo</Label>
-            <Input
-              id="logoUrl"
-              name="logoUrl"
-              type="url"
-              placeholder="https://exemplo.com/logo.png"
-            />
-            <p className="text-xs text-muted-foreground">
-              Cole o link público da imagem. Pode ajustar depois.
-            </p>
+            <Label>Foto / logo</Label>
+            <LogoUploader name="logoUrl" scope="create" />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
